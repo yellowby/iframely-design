@@ -54,7 +54,8 @@
 		{#each ROWS as row, z (z)}
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div class="z" class:first={z === 0} class:last={z === 3} class:down={z === 2} class:up={z === 3} class:hot={hot === row.of} onmouseenter={() => (hot = row.of)} onmouseleave={() => (hot = -1)}>
-				<Json json5 tint code={row.code} groups={groups(row.code, row.ok)} hot="ok" class="py-0!" />
+				<!-- (strong: the two kinds of content the verdicts are for, a little heavier: the user's, 2026-12-03) -->
+				<Json json5 tint code={row.code} groups={groups(row.code, row.ok)} hot="ok" strong={['excerpt', 'fulltext']} class="py-0!" />
 			</div>
 		{/each}
 	</div>
@@ -111,6 +112,10 @@
 	}
 	.z.hot {
 		background: color-mix(in srgb, var(--color-rich) 4%, white);
+	}
+	/* the verdict itself, the `true` on a banded line, in the blue (the user's, 2026-12-03; it was the values' grey) */
+	.z :global(.ln.hot .s) {
+		color: var(--color-rich);
 	}
 	/* the measure: a rule at the window's left edge, beside the part's note */
 	.z::before {

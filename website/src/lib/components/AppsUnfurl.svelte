@@ -9,8 +9,10 @@
 	// result, in the blue.)
 	// In /embeds's manner since 2026-12-01:
 	//   what each link became is said by measures in the gaps over its window and between the windows (the chat's
-	//   at its right, the task's at its left; for an hour there were measures under the windows too: "title, channel
-	//   and duration", "image sized for this screen", "login link · stays a link") (dashed grey lines with a
+	//   at its right, the task's at its left; under the windows too since 2026-12-03, what each link became, and
+	//   under the task its second link, the private one, which until then had the measure at the task's left; for an
+	//   hour on 2026-12-01 they said other things there: "title, channel and duration", "image sized for this
+	//   screen", "login link · stays a link") (dashed grey lines with a
 	//   tick at each end and small type between: /embeds's, components/EmbedWallHero.svelte), not by blue badges in
 	//   the windows ("plays inline", "card", "compact card", "stays a link"). A window's measures are grey, and blue
 	//   while the pointer is on the window, when the other windows step back, as on /embeds;
@@ -22,7 +24,9 @@
 	//     the product's, headphones on a white desk: unsplash.com/photos/YDZPdqv3FcA (assets/cards/headphones.avif);
 	//   the people, the channel and the two sites are made up (Mia, Jonas; "North Paddle"; "Harbour Post",
 	//   "Northwind Audio"), with drawn avatars and site icons, and what they say is written out (it was grey lines).
-	// The blue: the pasted links, and a window's measures while the pointer is on it.
+	// The blue: only while the pointer is on a window. Then its measures, the link pasted into it (blue on a little
+	// blue) and a line round what the link became (the player, the card) are in it. Since 2026-12-03, the user's:
+	// until then the links were in the blue at all times, and what they became had no line of its own.
 	// Under lg the task is left out (two windows in a row from md, one under the other below that, without measures).
 	// (Until 2026-11-30 the hero had the chat alone, in a column beside the copy: components/ChatUnfurl.svelte, gone.)
 	import fjord from '../assets/cards/fjord.avif';
@@ -57,7 +61,7 @@
 						<p class="who">Mia<span>10:02</span></p>
 						<p class="say">Saturday's route: <span class="url">youtube.com/watch?v=…</span></p>
 						<div class="mt-2.5">
-							<div class="relative aspect-video overflow-hidden rounded-md bg-[#dfe3e6]">
+							<div class="embed relative aspect-video overflow-hidden rounded-md bg-[#dfe3e6]">
 								<img class="absolute inset-0 size-full object-cover" src={fjord} alt="" width="1120" height="630" />
 								<!-- (a shade at the top, for the title in white, as over the film on /embeds) -->
 								<div class="absolute inset-x-0 top-0 h-20 bg-linear-to-b from-black/45 to-transparent"></div>
@@ -87,7 +91,11 @@
 			</div>
 			<!-- (no field for the next message since 2026-12-01: it said "Paste a link", with a blinking caret) -->
 		</div>
-		<div class="dim top"><span>video link · plays inline</span></div>
+		<!-- (Measures under the windows too since 2026-12-03, the user's, as /data-api's hero has them: over a window
+		     the kind of link that went in, under it what the link became. Until then both were over it, "video link ·
+		     plays inline".) -->
+		<div class="dim top"><span>video link</span></div>
+		<div class="dim bottom"><span>plays inline</span></div>
 		<!-- (the two windows' own: it is blue with either of them. It was the chat's: "no player · falls back to a card") -->
 		<div class="dim right next"><span>same request · player or card</span></div>
 	</div>
@@ -99,7 +107,7 @@
 			<div class="flex grow flex-col px-5 pt-5 pb-5">
 				<p class="text-[15px] leading-[1.3] font-medium text-fg">Getting around</p>
 				<p class="say mt-2!">After midnight the bridge closes to cars. Take the ferry: <span class="url">harbourpost.example/ferry</span></p>
-				<div class="card mt-4 overflow-hidden rounded-md bg-white">
+				<div class="card embed mt-4 overflow-hidden rounded-md bg-white">
 					<img class="block aspect-[9/4] w-full bg-[#dfe3e6] object-cover object-[50%_42%]" src={ferry} alt="" width="900" height="450" />
 					<div class="px-3.5 py-3">
 						<p class="site">
@@ -113,7 +121,10 @@
 				</div>
 			</div>
 		</div>
-		<div class="dim top"><span>article link · card</span></div>	</div>
+		<div class="dim top"><span>article link</span></div>
+		<!-- ("summary card", the user's word for it, 2026-12-03; it said "card") -->
+		<div class="dim bottom"><span>summary card</span></div>
+	</div>
 
 	<!-- 3, a task: a product, which becomes a compact card with its price; and a login page, which is left alone -->
 	<div class="cell max-lg:hidden">
@@ -125,7 +136,7 @@
 				<p class="mt-3 flex items-center gap-2 text-[13px] leading-[1.3] font-medium text-fg"><i class="box"></i>Order headphones</p>
 				<p class="say mt-2!">Two pairs: <span class="url">northwind.example/headphones</span></p>
 				<!-- (a little larger since 2026-12-01: the picture was 84px, the name 13px) -->
-				<div class="card mt-4 flex overflow-hidden rounded-md bg-white">
+				<div class="card embed mt-4 flex overflow-hidden rounded-md bg-white">
 					<img class="size-[108px] shrink-0 bg-[#ededee] object-cover" src={headphones} alt="" width="320" height="320" />
 					<div class="flex min-w-0 grow flex-col justify-center px-4 py-3">
 						<p class="site">
@@ -154,18 +165,24 @@
 				</div>
 			</div>
 		</div>
-		<div class="dim top"><span>product link · compact card</span></div>
+		<!-- (This window has two links, so it has three measures: over it the product's link, in the gap at its left
+		     what that link became, and under it, where the login link is, the one that is left alone. The user's,
+		     2026-12-03. Until then the private link's measure stood in the gap; for some minutes the window had
+		     "product link" over it and "compact card" under it, as the other two, and then both over it.) -->
+		<div class="dim top"><span>product link</span></div>
+		<div class="dim left"><span>compact card</span></div>
 		<!-- (it said "login link": "private" takes in the other links that are left alone too) -->
-		<div class="dim left"><span>private link · stays a link</span></div>
+		<div class="dim bottom"><span>private link · stays a link</span></div>
 	</div>
 </div>
 
 <style>
 	/* three windows in a row, with gaps wide enough to carry a measure, and the same room over the row */
+	/* (and under it, since the windows have measures there too) */
 	.apps {
 		display: grid;
 		gap: 28px;
-		padding-top: 28px;
+		padding: 28px 0;
 	}
 	@media (min-width: 768px) {
 		.apps {
@@ -223,10 +240,15 @@
 		opacity: 0.45;
 		background: repeating-linear-gradient(90deg, var(--line)) center / 100% 1px no-repeat;
 	}
-	.dim.top::before {
+	.dim.bottom {
+		bottom: -21px;
+	}
+	.dim.top::before,
+	.dim.bottom::before {
 		border-left: 1px solid;
 	}
-	.dim.top::after {
+	.dim.top::after,
+	.dim.bottom::after {
 		border-right: 1px solid;
 	}
 	.dim span {
@@ -293,6 +315,16 @@
 			color: var(--color-rich);
 			opacity: 1;
 		}
+		/* and in the window itself: the link that was pasted, blue on a little blue, and a blue line round what it
+		   became */
+		.cell:hover .url {
+			background: color-mix(in srgb, var(--color-rich) 8%, transparent);
+			color: var(--color-rich);
+			text-decoration-color: transparent;
+		}
+		.cell:hover .embed {
+			box-shadow: 0 0 0 1.5px var(--color-rich);
+		}
 	}
 	/* a phone: the windows one under another, 12px apart, with no room for measures */
 	@media (max-width: 767.98px) {
@@ -350,24 +382,39 @@
 		border-radius: 4px;
 		box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.22);
 	}
-	/* The link as it was pasted: in the line of the message it came with, in the page's blue on a little of it, with
-	   no underline; a long one goes to the next line whole, and breaks only where it must.
-	   (Until 2026-12-01 it had a line of its own under the message, underlined, in the copy's black.) */
+	/* The link as it was pasted: in the line of the message it came with, in the mono and the message's own colour,
+	   with a thin grey underline; a long one goes to the next line whole, and breaks only where it must. With the pointer on
+	   its window it is in the page's blue on a little of it (the rule is with the measures', above): it has the room
+	   for that ground at all times, 5px at each side, of which 3px are taken back from the words beside it.
+	   (Until 2026-12-03 it was blue on blue at all times. Until 2026-12-01 it had a line of its own under the
+	   message, underlined, in the copy's black.) */
 	.url {
+		margin: 0 -3px;
 		padding: 2px 5px;
 		border-radius: 4px;
-		background: color-mix(in srgb, var(--color-rich) 8%, transparent);
 		font:
 			12px/1 var(--ff-mono),
 			ui-monospace,
 			monospace;
-		color: var(--color-rich);
 		overflow-wrap: anywhere;
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
+		/* (it is still a link to the eye: a thin grey line under it, as the copy's links have; the line goes when
+		   the blue comes. The user's, a few minutes after the blue went: "make not hovered links look like a link,
+		   maybe with subtle underline".) */
+		text-decoration: underline 1px rgb(0 0 0 / 0.22);
+		text-underline-offset: 3px;
+		transition:
+			background-color 0.2s,
+			color 0.2s,
+			text-decoration-color 0.2s;
 	}
 	.card {
 		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
+	}
+	/* what a link became, the player or the card: a blue line round it with the pointer on its window */
+	.embed {
+		transition: box-shadow 0.2s;
 	}
 	/* a card's site: its icon and its name */
 	.site {
@@ -381,7 +428,9 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.win,
-		.dim {
+		.dim,
+		.url,
+		.embed {
 			transition: none;
 		}
 	}

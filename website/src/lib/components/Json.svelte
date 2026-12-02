@@ -19,6 +19,8 @@
 	// Marked values (block 04's record, late the same day, the user's: "highlight important things like modes
 	// 'search' in color badge"): a value between ⟪ and ⟫ is set as it is written, quotes and all, in the blue on a
 	// light blue pill: the few values the figure is about.
+	// strong (the same record, 2026-12-03, the user's: "render excerpt and fulltext keys in bolder font"): the names
+	// of keys set a little heavier, in the headings' black: the ones a figure's notes speak of.
 	let {
 		code,
 		groups = [],
@@ -27,8 +29,19 @@
 		gutter = false,
 		json5 = false,
 		tint = false,
+		strong = [],
 		class: cls = ''
-	}: { code: string; groups?: (string | undefined)[]; hot?: string; plus?: string[]; gutter?: boolean; json5?: boolean; tint?: boolean; class?: string } = $props();
+	}: {
+		code: string;
+		groups?: (string | undefined)[];
+		hot?: string;
+		plus?: string[];
+		gutter?: boolean;
+		json5?: boolean;
+		tint?: boolean;
+		strong?: string[];
+		class?: string;
+	} = $props();
 
 	// a line as its parts: [kind, text], kind k (a key), s (a string), c (a note) or p (the rest)
 	const parts = (line: string): [string, string][] => {
@@ -43,7 +56,7 @@
 			else if (m[2] && m[3]) out.push(['k', m[2]], ['p', m[3]]);
 			else if (m[2]) out.push(['s', m[2]]);
 			// (a key at the very start of a line is one of the answer's own fields: `top`, for the tint)
-			else if (m[4] && m[5]) out.push([m.index === 0 ? 'k top' : 'k', m[4]], ['p', m[5]]);
+			else if (m[4] && m[5]) out.push([m.index === 0 ? 'k top' : strong.includes(m[4]) ? 'k strong' : 'k', m[4]], ['p', m[5]]);
 			// (a bare word that is not a key is a value, true, false or null: in the values' grey, as a string is.
 			// Until late on 2026-12-02 it fell in with the brackets and was as faint as they are: "dont make true
 			// light grey", the user's, of the record's `allowed: true`.)
@@ -103,6 +116,11 @@
 	.tint .top {
 		font-weight: 500;
 		color: var(--color-rich);
+	}
+	.k.strong,
+	.tint .k.strong {
+		font-weight: 500;
+		color: var(--color-fg);
 	}
 	/* a badge: a small grey pill on the line, with its words in the copy's grey */
 	.b {

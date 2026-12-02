@@ -15,13 +15,16 @@
 	// Unsplash License, no credit asked): assets/cards/dome.avif.
 	// The answer's field names are the docs' (meta, links, entities, excerpt, fulltext, access); its values are a
 	// drawing, shortened, not a captured response.
-	// The blue: the request's mode, and a window's measures while the pointer is on it.
+	// The blue: the request's mode, in the bar and in the answer, and a window's measures while the pointer is on it.
 	import Json from './Json.svelte';
 	import photo from '../assets/cards/dome.avif';
 
 	// the answer, for the narrow window under lg
 	// (written as JSON5, the page's way since 2026-12-02: keys without quotes, but for the one that is not a name)
-	const DATA = `meta: { … }, links: { … },
+	// (meta and links have a line each since 2026-12-03, the user's: they were two on one line, the only fields of
+	// the six that did not start a line)
+	const DATA = `meta: { … },
+links: { … },
 entities: { article: { … } },
 excerpt: { snippet: "The copper dome…" },
 fulltext: "# A hundred years…",
@@ -29,23 +32,29 @@ access: { decision: { … }, … }`;
 	// and with its parts open, from lg
 	// (the excerpt is one line since late on 2026-12-02, so that "access" is three lines higher and its first lines
 	// are clear of the fade at the window's foot: the user's, "move access a bit higher")
-	const DATA_WIDE = `meta: { … }, links: { … },
+	// (and so that the line links took does not push "access" down again, the article is one line, OURS: its
+	// author, and the rest as three dots. It was four lines, with its headline, which the full text's line under it
+	// and the Markdown beside it say too. "access" is a line higher than it was.)
+	const DATA_WIDE = `meta: { … },
+links: { … },
 entities: {
-  article: {
-    headline: "A hundred years under…",
-    author: "Nora Lindqvist", …
-  }
+  article: { author: "Nora Lindqvist", … }
 },
 excerpt: { snippet: "The copper dome…", … },
 fulltext: "# A hundred years under the…",
 access: {
-  requested: { modes: ["assist"] },
+  requested: { modes: [⟪"assist"⟫] },
   signals: { "robots.txt": { … }, … },
   decision: {
     excerpt: { allowed: true, … },
     fulltext: { allowed: true, … }
   }
 }`;
+
+	// (⟪…⟫, since 2026-12-03: the mode that was declared is a blue pill, as in block 04's record (Json's marked
+	// values); the bar over it has the same word in the blue. It is what the user kept of a try that also had the
+	// answer's six fields in the blue, as block 02's, and the two verdicts on a light blue band, as block 04's:
+	// "drop it, apply only assist mode badge".)
 </script>
 
 <div class="ways" aria-hidden="true">
