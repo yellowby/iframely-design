@@ -66,8 +66,9 @@
 		tame = false,
 		foot = 'Whatever your users paste tomorrow, chances are it already works today.',
 		flat = false,
-		bare = false
-	}: { links?: boolean; tame?: boolean; foot?: string; flat?: boolean; bare?: boolean } = $props();
+		bare = false,
+		orbit = false
+	}: { links?: boolean; tame?: boolean; foot?: string; flat?: boolean; bare?: boolean; orbit?: boolean } = $props();
 	// flat: the sheet as a hairline outline, with no drop shadow (/embeds-3)
 	// bare (/embeds, 2026-11-24): no white card about the paper and no closing line under it: the stickers on the
 	// paper alone, straight on the page, as the papers of that page's blocks 02, 05 and 06. (The card, the paper in
@@ -110,10 +111,95 @@
 		glow.c = c;
 		lit = true;
 	}
-	// the pointer leaves the paper: the glow goes out
-	const out = () => ((inside = false), (lit = false));
+	// the pointer leaves the paper: the glow goes out (and the one that goes round by itself, orbit, comes back at
+	// the edge nearest to where the pointer was last)
+	const out = () => {
+		if (orbit && inside && lit) gone = edge(glow.x, glow.y);
+		inside = false;
+		lit = false;
+	};
 	// the keyboard's focus leaves the stickers: the glow goes out, unless the pointer holds it
 	const blur = (e: FocusEvent) => !inside && !sheet.contains(e.relatedTarget as Node | null) && (lit = false);
+
+	// orbit (with bare; /embeds since 2026-12-01, not /embeds-4 or /preview-api): a second glow, which nobody holds.
+	// Its middle goes slowly round the paper's edge, clockwise from the top left corner, SPEED px a second (about a
+	// minute a round on the full page), so half of it is always cut by the edge: a light going round the box. Its
+	// colour is that of the sticker nearest to it, turning slowly into the next one's as it passes. It goes out
+	// while the pointer's glow is lit and comes back after, at the point of the edge nearest to where the pointer
+	// left the paper (it came back where it would have been by then, as if it had gone on unseen); it stands still
+	// while the paper is out of view. With reduced motion there is none.
+	// Its first round, when the paper first comes into view (a third of it), is a quick one: FIRST seconds for the
+	// whole way, slowing to SPEED over the round's last fifth.
+	const SPEED = 50;
+	const FIRST = 5;
+	let roam = $state<HTMLSpanElement>();
+	let near = $state(false); // the paper is in view
+	let gone = 0; // how far round it has gone, px
+	let quick: number | undefined; // what is left of the quick first round, px (not set before it starts)
+	$effect(() => {
+		if (!orbit || !bare || !roam || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const io = new IntersectionObserver((es) => (near = es[0].isIntersecting), { threshold: 0.3 });
+		io.observe(sheet);
+		return () => io.disconnect();
+	});
+	// the point of the paper's edge nearest to a place on it, as a way round from the top left corner
+	const edge = (x: number, y: number) => {
+		const w = sheet.clientWidth;
+		const h = sheet.clientHeight;
+		x = Math.max(0, Math.min(w, x));
+		y = Math.max(0, Math.min(h, y));
+		const least = Math.min(y, w - x, h - y, x);
+		return least === y ? x : least === w - x ? w + y : least === h - y ? w + h + (w - x) : 2 * w + h + (h - y);
+	};
+	$effect(() => {
+		if (!near || !roam) return;
+		const el = roam;
+		// the stickers' middles, with their colours
+		let spots: [number, number, string][] = [];
+		const measure = () => {
+			const p = sheet.getBoundingClientRect();
+			spots = [...sheet.querySelectorAll<HTMLElement>('.sticker')].map((s, i) => {
+				const r = s.getBoundingClientRect();
+				return [r.left + r.width / 2 - p.left, r.top + r.height / 2 - p.top, ITEMS[i]?.[2] ?? BLUE];
+			});
+		};
+		measure();
+		const ro = new ResizeObserver(measure);
+		ro.observe(sheet);
+		let last = performance.now();
+		let colour = '';
+		let frame = requestAnimationFrame(function tick(now) {
+			const w = sheet.clientWidth;
+			const h = sheet.clientHeight;
+			const round = 2 * (w + h);
+			quick ??= round;
+			// the quick first round: all the way in FIRST seconds, slowing over its last fifth
+			const fast = round / FIRST;
+			const speed = quick <= 0 ? SPEED : quick > round / 5 ? fast : SPEED + (fast - SPEED) * (quick / (round / 5));
+			// (a frame after a long pause, a tab that was hidden, counts as a tenth of a second)
+			const step = (Math.min(100, now - last) / 1000) * speed;
+			quick -= step;
+			gone = (gone + step) % round;
+			last = now;
+			el.classList.toggle('quick', quick > 0);
+			// along the top to the right, down the right side, back along the foot, up the left side
+			let d = gone;
+			const [x, y] = d < w ? [d, 0] : (d -= w) < h ? [w, d] : (d -= h) < w ? [w - d, h] : [0, h - (d - w)];
+			el.style.translate = `${x}px ${y}px`;
+			let c = BLUE;
+			let least = Infinity;
+			for (const [sx, sy, sc] of spots) {
+				const far = (sx - x) ** 2 + (sy - y) ** 2;
+				if (far < least) [least, c] = [far, sc];
+			}
+			if (c !== colour) el.style.setProperty('--pw-glow', (colour = c));
+			frame = requestAnimationFrame(tick);
+		});
+		return () => {
+			cancelAnimationFrame(frame);
+			ro.disconnect();
+		};
+	});
 
 	// dragging, with a mouse only (a finger on a sticker scrolls the page as anywhere else). A sticker that is a link is
 	// picked up only once the pointer has moved a little (SLOP), so a plain click still follows the link; the click that
@@ -177,6 +263,7 @@
 >
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div bind:this={sheet} class="paper" class:seen class:tame class:bare onpointermove={follow} onpointerleave={out}>
+		{#if bare && orbit}<span bind:this={roam} class="glow roam" class:on={near && !lit} aria-hidden="true"></span>{/if}
 		{#if bare}<span class="glow" class:lit style="--gx:{glow.x}px;--gy:{glow.y}px;--pw-glow:{glow.c}" aria-hidden="true"></span>{/if}
 		<ul class="stickers" aria-label="Some of the 1,900 providers">
 			{#each ITEMS as [id, name, accent], i (id)}
@@ -278,6 +365,23 @@
 			opacity 0.25s,
 			translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
 			--pw-glow 0.35s;
+	}
+	/* orbit: the glow that goes round the paper's edge by itself (see the script, which moves it: there is no
+	   easing of its place here). It comes and goes slowly, and its colour turns slowly. */
+	.glow.roam {
+		translate: 0 0;
+		transition:
+			opacity 0.8s,
+			--pw-glow 1.6s linear;
+	}
+	.glow.roam.on {
+		opacity: 1;
+	}
+	/* (on its quick first round the colours turn quickly too; the script sets the class, hence :global) */
+	.glow.roam:global(.quick) {
+		transition:
+			opacity 0.8s,
+			--pw-glow 0.3s linear;
 	}
 	/* bare: a sticker under the pointer does not lift (the glow answers the pointer): its outline darkens, no more */
 	@media (hover: hover) {

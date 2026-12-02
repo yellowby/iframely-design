@@ -1,4 +1,18 @@
 <script lang="ts">
+	// Changed 2026-12-01 (the wall as it was is components/EmbedWallHero4.svelte, /embeds-4's; where the note below
+	// differs from this list, the list is right):
+	//   - six tiles, not seven: the booking page, after Calendly's, is gone, and the table, after Airtable's, has its
+	//     place, the foot of the right column. The left column is the video and the design file.
+	//   - the video's picture is 16:9 at every width: its tile is as tall as that makes it, not of a set height.
+	//   - the design file's tile takes what the video leaves of the column (300px on the full wall, it was 232px), and
+	//     its frames are drawn larger; the post and the map are lower, 320px (408px): the post's picture is about
+	//     16:9, as most pictures on X, and shows the whole telescope; the map is about square.
+	//   - the wall's foot has two measures, one under each column's last tile: the design file's "runs in our iframe,
+	//     apart from your page" and the table's "scrolls inside its frame" (the table's stood in the gap between the
+	//     columns, which the design file's other measure has there now). For a few hours both were gone, for want
+	//     of a gap to stand in; they are back so that every tile has a measure to turn blue under the pointer.
+	//   - the measures are grey, with dashed lines, and a tile's own are blue and whole while the pointer is on it;
+	//     the other tiles then step back (the styles below).
 	// The /embeds hero visual: a fork of EmbedWallIcons.svelte (which /embeds-3 keeps as it was), changed so that the
 	// wall does not say what the page's blocks say after it:
 	//   - the measures are that wall's six, word for word (the gist's, "runs in our iframe", is the design file's
@@ -45,7 +59,10 @@
 	import filmAv1 from '../assets/hero/trip-to-the-moon.av1.mp4';
 	import film from '../assets/hero/trip-to-the-moon.mp4';
 	// (trip-to-the-moon-faded.avif, a faded print of it with black lifted to 42% grey, was tried and is unused)
-	// (Here the poster is not that still: it is drawn in the markup.)
+	// (For a while the poster here was not that still but a drawing in the markup: see DRAWN below.)
+	import poster from '../assets/hero/trip-to-the-moon.avif';
+	import nasa from '../assets/hero/nasa-logo.svg';
+	import moonset from '../assets/hero/nasa-moon-setting.avif';
 	import { wanted } from '#lib/endpoint.svelte.ts';
 	// (the post's avatar is drawn in the markup, after NASA's insignia; the insignia itself, assets/hero/nasa-logo.svg,
 	// is not used here)
@@ -62,6 +79,17 @@
 	const toggle = () => (player?.paused ? player.play() : player?.pause());
 	// the drawn poster is up until the film is first started
 	const cover = $derived(!playing && at === 0);
+	// The poster is the film's own still since 2026-12-01 (assets/hero/trip-to-the-moon.avif: 7:21, the rocket in the
+	// moon's eye, the film's crop, 960×540; /embeds-3's wall has it too), under the player's dark veil, with the title
+	// in white on a shade, as over the film. DRAWN: the light drawing of a moon that was here (/embeds-4's wall has
+	// it), kept in the markup and switched off; drawn: that drawing is up, so the title is dark and there is no veil.
+	// DRAWN is the post's switch too: its avatar is NASA's insignia (commons.wikimedia.org, NASA_logo.svg; NASA sets
+	// rules for its use) and its picture a photograph, "Moon setting" (iss040e092688, 13 August 2014, credit NASA):
+	// the Moon over the Earth's limb and clouds, by the Expedition 40 crew, with words cut from NASA's caption of it.
+	// That is the post /embeds-3's wall ended with; the other photographs tried there are in the folder
+	// (assets/hero/nasa-*.avif), with their words in EmbedWallIcons.svelte's notes.
+	const DRAWN: boolean = false;
+	const drawn = $derived(DRAWN && cover);
 	const clock = (s: number) => `0:${String(Math.floor(s || 0)).padStart(2, '0')}`;
 
 	const SRC = import.meta.glob('../assets/providers/*.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -160,7 +188,7 @@
 	// stays on the canvas)
 	const keep = (p: { x: number; y: number }, z = scale) => {
 		const w = board?.clientWidth ?? 0;
-		const u = Math.max(0.88, Math.min(1.6, w / 360)) * z;
+		const u = Math.max(0.88, Math.min(1.8, w / 340)) * z;
 		const mx = Math.max(0, w / 2 + 122 * u - 48);
 		const my = Math.max(0, (board?.clientHeight ?? 0) / 2 + 27 * u - 32);
 		return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) };
@@ -170,21 +198,6 @@
 		view = keep({ x: (view.x * z) / scale, y: (view.y * z) / scale }, z);
 		scale = z;
 	};
-	// The booking tile: the days on offer, the times of a day, and which of them are taken (a made-up pattern). The
-	// days are plain weekdays with a date, of no month.
-	const DAYS = [
-		['Tue', '24'],
-		['Wed', '25'],
-		['Thu', '26'],
-		['Fri', '27'],
-		['Mon', '30']
-	];
-	const TIMES = ['10:00', '11:30', '14:00', '16:30'];
-	const taken = (d: number, t: number) => (d + t) % 3 === 0;
-	let day = $state(1);
-	let time = $state(-1);
-	let booked = $state(false);
-	const when = $derived(time < 0 ? '' : `${DAYS[day][0]} ${DAYS[day][1]}, ${TIMES[time]}`);
 	// (The post's photograph, the slides' stills and the summary card's picture are not used here: the notes on the
 	// NASA pictures tried, and on the others, are in EmbedWallIcons.svelte.)
 </script>
@@ -199,7 +212,9 @@
      scene there shows that provider. -->
 <!-- size: the tile's height on the full wall (--h) and on a phone (--hp), and its place in the phone's one column
      (--o), as a style. -->
-{#snippet tile(size: string, icon: string, host: string, kind: string, body: import('svelte').Snippet, notes: [Side, string][] = [], to = '')}
+<!-- (a note's third part, true: the measure is the next tile's too, the one under it in the column, and turns blue
+     with that one as well: the video's "fullscreen allowed", which holds for the design file) -->
+{#snippet tile(size: string, icon: string, host: string, kind: string, body: import('svelte').Snippet, notes: [Side, string, boolean?][] = [], to = '')}
 	<div class="cell relative min-h-0 min-w-0" style={size}>
 		<div class="win flex h-full flex-col overflow-hidden rounded-lg bg-white">
 			<div class="bar">
@@ -213,18 +228,20 @@
 			</div>
 			<div class="relative min-h-0 flex-1 overflow-hidden">{@render body()}</div>
 		</div>
-		{#each notes as [side, text] (side)}
-			<div class="dim {side}"><span>{text}</span></div>
+		{#each notes as [side, text, next] (side)}
+			<div class="dim {side}" class:next><span>{text}</span></div>
 		{/each}
 	</div>
 {/snippet}
 
-<div class="embed-wall" role="group" aria-label="Kinds of embeds: a video, an audio track, a social post, a map, a design file, a table and a booking page">
+<div class="embed-wall" role="group" aria-label="Kinds of embeds: a video, an audio track, a social post, a map, a design file and a table">
 	{#snippet video()}
 		<!-- a short film, small and much compressed, black and white so it sits with the grey pictures around it -->
 		<!-- A drawn player, not YouTube's: its poster until the button is pressed, then the film runs in a loop and the
 		     button, title and progress line are gone; a press on the playing picture stops it again. -->
-		<button type="button" class="art group absolute inset-4 block cursor-pointer overflow-hidden rounded-sm" aria-label={playing ? 'Pause the video' : 'Play the video'} onclick={toggle}>
+		<!-- (16:9, and in the flow: the picture's shape gives the tile its height. It was laid over a tile of a set
+		     height, 16px in from its edges, and so was wider than 16:9.) -->
+		<button type="button" class="art group relative m-4 block aspect-video w-[calc(100%-32px)] cursor-pointer overflow-hidden rounded-sm" aria-label={playing ? 'Pause the video' : 'Play the video'} onclick={toggle}>
 			<video
 				bind:this={player}
 				bind:currentTime={at}
@@ -257,6 +274,10 @@
 				     play button. The drawing is held by its foot, so a box of another shape cuts the sky, not the moon.
 				     It was a whole small moon in the middle, behind the button, before.) -->
 				<!-- (It was shown a little closer, by 1.15, for a moment: rolled back.) -->
+				<!-- (2026-12-01: the film's own still again, not the drawing, which is /embeds-4's and follows, switched
+				     off, for a while. See DRAWN.) -->
+				<img class="absolute inset-0 size-full object-cover" src={poster} alt="" width="960" height="540" />
+				{#if DRAWN}
 				<svg class="absolute inset-0 size-full" viewBox="0 0 480 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 					<defs><clipPath id="wall-moon"><circle cx="240" cy="518" r="320" /></clipPath></defs>
 					<rect width="480" height="270" fill="var(--cover)" />
@@ -316,24 +337,26 @@
 						<g fill="#dcdce2"><ellipse cx="270" cy="213" rx="2.500" ry="1.600" /><ellipse cx="200" cy="222" rx="2.500" ry="1.600" /><ellipse cx="322" cy="220" rx="2" ry="1.300" /><ellipse cx="250" cy="246" rx="2.500" ry="1.600" /><ellipse cx="148" cy="262" rx="2" ry="1.300" /><ellipse cx="344" cy="264" rx="2.500" ry="1.600" /><ellipse cx="392" cy="246" rx="2" ry="1.300" /><ellipse cx="104" cy="246" rx="2" ry="1.300" /><ellipse cx="222" cy="248" rx="2" ry="1.300" /><ellipse cx="290" cy="222" rx="2" ry="1.300" /><ellipse cx="84" cy="258" rx="2.500" ry="1.600" /></g>
 					</g>
 				</svg>
+				{/if}
 			{/if}
 			<!-- a light dark veil over the film, so the play button and the progress line read on any frame -->
-			<!-- (it is a little darker while the film is on hold; the drawn poster needs none) -->
-			<div class="absolute inset-0 transition-colors duration-200 {playing ? 'bg-black/10' : cover ? '' : 'bg-black/35'}"></div>
+			<!-- (it is a little darker while the film is still: on its poster and on hold; the drawn poster had none) -->
+			<div class="absolute inset-0 transition-colors duration-200 {playing ? 'bg-black/10' : drawn ? '' : 'bg-black/35'}"></div>
 			<!-- stopped, the player shows the video's title across its top, as YouTube's does, and YouTube's own play button:
-			     the rounded tile with a white triangle (here in the blue, not YouTube's red) -->
+			     the rounded tile with a white triangle, in YouTube's red since 2026-12-01, as the players of blocks 02
+			     and 03, and the progress line with it (both were in the page's blue; /embeds-4's wall has them so) -->
 			<!-- (the title, with a made-up channel's avatar, also comes back while the pointer is over the playing film) -->
 			<!-- (on the light poster the title is dark and has no shade behind it; over the film it is white on a shade) -->
-			<span class="absolute inset-x-0 top-0 flex items-center gap-2.5 px-3.5 pt-3 pb-9 text-left transition-opacity duration-200 {cover ? '' : 'bg-linear-to-b from-black/60 to-transparent'} {playing ? 'opacity-0 group-hover:opacity-100' : ''}">
-				<i class="grid size-7 flex-none place-items-center rounded-full font-serif text-[15px] leading-none font-semibold not-italic {cover ? 'bg-fg text-white' : 'bg-white text-black'}">M</i>
+			<span class="absolute inset-x-0 top-0 flex items-center gap-2.5 px-3.5 pt-3 pb-9 text-left transition-opacity duration-200 {drawn ? '' : 'bg-linear-to-b from-black/60 to-transparent'} {playing ? 'opacity-0 group-hover:opacity-100' : ''}">
+				<i class="grid size-7 flex-none place-items-center rounded-full font-serif text-[15px] leading-none font-semibold not-italic {drawn ? 'bg-fg text-white' : 'bg-white text-black'}">M</i>
 				<!-- (a line of 1.5: with a line of 1 the cut-off for long titles also cut the letters' tails and accents) -->
 				<!-- (on the poster the title is in grey, #666, since 2026-11-24; it was near-black, text-fg, and the body's
 				     #333 was no different to the eye) -->
-				<span class="truncate text-[14px] leading-[1.5] font-medium {cover ? 'text-mute' : 'text-white'}">A Trip to the Moon (1902) - Georges Méliès</span>
+				<span class="truncate text-[14px] leading-[1.5] font-medium {drawn ? 'text-mute' : 'text-white'}">A Trip to the Moon (1902) - Georges Méliès</span>
 			</span>
 			{#if !playing}
 				<svg class="absolute top-1/2 left-1/2 -translate-1/2" width="68" height="48" viewBox="0 0 68 48" aria-hidden="true">
-					<path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.950-1.480-16.260z" fill="var(--color-rich)" />
+					<path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.950-1.480-16.260z" fill="#f00" />
 					<path d="M45 24 27 14v20z" fill="#fff" />
 				</svg>
 			{/if}
@@ -342,7 +365,7 @@
 			     the playing film; with the pointer away the playing film is bare. -->
 			{#if playing || at > 0}
 				<span class="absolute inset-x-0 bottom-0 block bg-linear-to-t from-black/70 to-transparent px-3.5 pt-9 pb-2.5 text-left transition-opacity duration-200 {playing ? 'opacity-0 group-hover:opacity-100' : ''}">
-					<span class="block h-[3px] rounded-sm bg-white/35"><span class="run block h-full rounded-sm bg-rich" style="width:{length ? (at / length) * 100 : 0}%"></span></span>
+					<span class="block h-[3px] rounded-sm bg-white/35"><span class="run block h-full rounded-sm bg-[#f00]" style="width:{length ? (at / length) * 100 : 0}%"></span></span>
 					<span class="mt-2 flex items-center gap-3 text-white">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 							{#if playing}<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />{:else}<path d="M8 5.5v13l10.5-6.500z" />{/if}
@@ -436,6 +459,9 @@
 	{#snippet post()}
 		<div class="flex h-full flex-col p-3.5">
 			<div class="flex items-center gap-2">
+				<!-- (2026-12-01: NASA's own insignia again, and a photograph of NASA's with its caption's words; the
+				     drawn avatar and the drawn telescope are /embeds-4's, and are kept here switched off: DRAWN) -->
+				{#if !DRAWN}<img class="size-7 flex-none object-contain" src={nasa} alt="" width="28" height="28" />{:else}
 				<!-- the avatar: drawn here after NASA's insignia, not the insignia itself: a disc in our blue with a few
 				     stars, a white orbit, a near-black wing where theirs is red, and the four letters -->
 				<svg class="size-7 flex-none" viewBox="0 0 28 28" aria-hidden="true">
@@ -446,14 +472,17 @@
 					<!-- (the letters have an edge in the disc's blue, so the wing and the orbit stop short of them) -->
 					<text x="14" y="16.700" text-anchor="middle" font-size="7.400" font-weight="800" letter-spacing="-0.200" fill="#fff" stroke="var(--color-rich)" stroke-width="1.400" stroke-linejoin="round" paint-order="stroke">NASA</text>
 				</svg>
+				{/if}
 				<div>
 					<div class="text-[12px] leading-[1.3] font-semibold text-fg">NASA</div>
-					<div class="text-[11px] leading-[1.3] text-mute">@NASA · Jul 12</div>
+					<div class="text-[11px] leading-[1.3] text-mute">@NASA · {DRAWN ? 'Jul 12' : 'Aug 13'}</div>
 				</div>
 			</div>
-			<!-- the words are ours, plain facts about the telescope (18 segments, 6.5 m across): not a post of NASA's -->
-			<div class="my-2.5 text-[13px] leading-[1.45] text-fg">The Webb telescope’s primary mirror: 18 hexagonal segments, 6.5 meters across.</div>
+			<!-- the words are cut from NASA's own caption of the picture, not from a post of theirs (with the drawing they
+			     are ours, plain facts about the telescope: 18 segments, 6.5 m across) -->
+			<div class="my-2.5 text-[13px] leading-[1.45] text-fg">{DRAWN ? 'The Webb telescope’s primary mirror: 18 hexagonal segments, 6.5 meters across.' : 'The Moon setting over Earth’s limb, as seen by the Expedition 40 crew aboard the International Space Station.'}</div>
 			<div class="cover relative min-h-[60px] flex-1 overflow-hidden rounded-sm">
+				{#if !DRAWN}<img class="absolute inset-0 size-full object-cover" src={moonset} alt="The Moon above the thin blue edge of the Earth, white clouds below" width="880" height="456" />{:else}
 				<!-- the picture, drawn in greys and whites only, as the video's poster: the Webb telescope from the front,
 				     its honeycomb mirror standing on the sunshield. The one blue in it is small: one segment of the
 				     mirror. (Before it, each for other words: a capsule under three parachutes, striped in the blue
@@ -469,7 +498,9 @@
 				     drawing's 300 by 160 and ends at 134 (at 128 the telescope stood too low), through the front of
 				     the sunshield, so the mirror is whole and the sunshield runs off the foot and, on the full wall,
 				     the two sides.) -->
-				<svg class="absolute inset-0 size-full" viewBox="23 -2 254 136" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A drawing: a space telescope, its mirror of eighteen six-sided segments standing on a wide sunshield">
+				<!-- (2026-12-01: the box is lower, about 16:9, and takes 218 by 126 of the drawing, still ending at 134: a
+				     little closer, the mirror whole with some sky over it.) -->
+				<svg class="absolute inset-0 size-full" viewBox="41 8 218 126" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A drawing: a space telescope, its mirror of eighteen six-sided segments standing on a wide sunshield">
 					<defs>
 						<linearGradient id="wall-mirror" gradientUnits="userSpaceOnUse" x1="190" y1="24" x2="112" y2="108">
 							<stop offset="0" stop-color="#fff" />
@@ -498,6 +529,7 @@
 					<circle cx="150" cy="66" r="4.200" fill="#9a9aa4" />
 					<circle cx="150" cy="66" r="1.600" fill="#e3e3e8" />
 				</svg>
+				{/if}
 			</div>
 			<!-- the post's row of actions, as X draws it: reply, repost, like and views with their counts, then bookmark
 			     and share at the far end (drawn; only the like works; the counts are made up) -->
@@ -633,12 +665,14 @@
 							     about it, the title in white, two lines and a near-black label.
 							     (It was a white sheet: a grey picture with the mark in it, a black title, grey lines and a blue label:
 							     rect 4 4 30 22 #ececef, wheel(19, 15, 5), the title #131316, the lines #c9c9ce, the label blue.) -->
-							<rect width={w} height={h} fill="var(--color-rich)" />
-							{@render wheel(19, 16, 8, true)}
-							<rect x="4" y="31" width="30" height="3" fill="#fff" />
-							<rect x="4" y="37" width="22" height="2" fill="#fff" opacity="0.5" />
-							<rect x="4" y="41.500" width="26" height="2" fill="#fff" opacity="0.5" />
-							<rect x="4" y="47" width="12" height="3" fill="#131316" />
+							<!-- (2026-12-01: a white sheet again, as the other two frames: the same layout, the mark in its own
+							     colours, the title near-black, the lines grey and the label in the blue. The blue ground is
+							     /embeds-4's.) -->
+							{@render wheel(19, 16, 8)}
+							<rect x="4" y="31" width="30" height="3" fill="#131316" />
+							<rect x="4" y="37" width="22" height="2" fill="#c9c9ce" />
+							<rect x="4" y="41.500" width="26" height="2" fill="#c9c9ce" />
+							<rect x="4" y="47" width="12" height="3" fill="var(--color-rich)" />
 						{:else if i === 1}
 							<!-- the ticket: a stub with the mark, torn off along a dashed line; the title, two lines and a bar code -->
 							{@render wheel(17, 20, 6.5)}
@@ -689,75 +723,23 @@
 
 	<!-- The wall: two columns of tiles; the post and the map share a row of the second. (On a phone it is one column:
 	     the tiles go by their --o, and the post and the map still share a row.) -->
+	<!-- (the right column's heights are set, 148, 320 and 184px, and with them the wall's; in the left one the video is
+	     as tall as its 16:9 picture makes it, and the design file takes the rest: --g) -->
 	<div class="col">
-		{@render tile('--h:324px;--hp:292px;--o:1', 'youtube', 'youtube.com', 'video', video, [['top', 'aspect ratio kept'], ['right', 'height reserved before load'], ['bottom', 'fullscreen allowed']], 'youtube')}
-		{@render tile('--h:232px;--hp:204px;--o:4', 'figma', 'figma.com', 'design', design, [['right', 'fixed height or aspect ratio'], ['bottom', 'runs in our iframe, apart from your page']], 'figma')}
-		{@render tile('--h:184px;--hp:184px;--o:5', 'airtable', 'airtable.com', 'table', table, [['right', 'scrolls inside its frame']])}
+		{@render tile('--h:auto;--hp:auto;--o:1', 'youtube', 'youtube.com', 'video', video, [['top', 'aspect ratio kept'], ['right', 'height reserved before load'], ['bottom', 'fullscreen allowed', true]], 'youtube')}
+		{@render tile('--h:232px;--g:1;--hp:204px;--o:4', 'figma', 'figma.com', 'design', design, [['right', 'fixed height or aspect ratio'], ['bottom', 'runs in our iframe, apart from your page']], 'figma')}
 	</div>
 	<div class="col">
 		{@render tile('--h:148px;--hp:148px;--o:2', 'spotify', 'spotify.com', 'audio', audio, [['top', '100% width · responsive']], 'spotify')}
 		<div class="pair" style="--o:3">
-			{@render tile('--h:408px;--hp:292px', 'x', 'x.com', 'post', post, [['top', 'max-width 550px'], ['right', 'height set by the post'], ['bottom', 'layout shift 0']], 'x')}
-			{@render tile('--h:408px;--hp:292px', 'google-maps', 'google.com/maps', 'map', map, [['top', 'wide, tall or square'], ['bottom', 'loads before scroll']])}
+			<!-- (on a phone the two are 324px, not 292px: the photograph's caption is five lines in half a phone's width) -->
+			{@render tile('--h:320px;--hp:324px', 'x', 'x.com', 'post', post, [['top', 'max-width 550px'], ['right', 'height set by the post'], ['bottom', 'layout shift 0']], 'x')}
+			{@render tile('--h:320px;--hp:324px', 'google-maps', 'google.com/maps', 'map', map, [['top', 'wide, tall or square'], ['bottom', 'loads before scroll']])}
 		</div>
-		{@render tile('--h:184px;--hp:180px;--o:6', 'calendly', 'calendly.com', 'booking', booking)}
+		<!-- (the table's measure is back, under it, at the wall's foot: so that the tile has one of its own to turn
+		     blue under the pointer. It was at its right while the tile was in the left column.) -->
+		{@render tile('--h:184px;--hp:184px;--o:5', 'airtable', 'airtable.com', 'table', table, [['bottom', 'scrolls inside its frame']])}
 	</div>
-
-	{#snippet booking()}
-		<!-- A booking page, drawn after Calendly's: what is booked at the left; at the right the days, the chosen day's
-		     times (some are taken), and a foot that names the choice and confirms it. It all works, and nothing is
-		     sent anywhere. -->
-		<div class="grid h-full grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-			<div class="flex min-w-0 flex-col p-4">
-				<!-- (what is booked is an everyday thing, with a made-up host: it was a tour of the map tile's cinema) -->
-				<div class="truncate font-mono text-[10px] leading-[1.3] text-mute">Alex Morgan</div>
-				<div class="mt-1 text-[16px] leading-[1.2] font-semibold text-fg">Intro call</div>
-				<div class="mt-auto flex items-center gap-1.5 text-[11px] leading-none text-mute">
-					<svg class="flex-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-					30 min · video call
-				</div>
-			</div>
-			<div class="flex min-w-0 flex-col gap-2 border-l border-black/7 p-3.5">
-				{#if booked}
-					<div class="m-auto text-center" aria-live="polite">
-						<div class="text-[14px] leading-[1.3] font-semibold text-fg">You are booked</div>
-						<div class="mt-0.5 text-[12px] leading-[1.4] text-mute">{when}</div>
-						<button
-							type="button"
-							class="zoom mt-2 cursor-pointer rounded-xs px-1 text-[11px] leading-[1.6] font-medium text-rich"
-							onclick={() => {
-								booked = false;
-								time = -1;
-							}}>Pick another time</button
-						>
-					</div>
-				{:else}
-					<div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Day">
-						{#each DAYS as [name, date], d (date)}
-							<button
-								type="button"
-								class="day"
-								aria-pressed={d === day}
-								onclick={() => {
-									day = d;
-									time = -1;
-								}}><span>{name}</span>{date}</button
-							>
-						{/each}
-					</div>
-					<div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Time">
-						{#each TIMES as t, s (t)}
-							<button type="button" class="slot" disabled={taken(day, s)} aria-pressed={s === time} onclick={() => (time = s)}>{t}</button>
-						{/each}
-					</div>
-					<div class="mt-auto flex items-center justify-between gap-2">
-						<span class="truncate text-[11px] leading-none text-mute" aria-live="polite">{when || 'Pick a time'}</span>
-						<button type="button" class="confirm" disabled={time < 0} onclick={() => (booked = true)}>Confirm</button>
-					</div>
-				{/if}
-			</div>
-		</div>
-	{/snippet}
 </div>
 
 <style>
@@ -784,7 +766,10 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 28px;
 	}
+	/* (--g: 1 for the tile that takes what is left of its column; its --h is then the least it is) */
 	.cell {
+		flex-grow: var(--g, 0);
+		flex-shrink: 0;
 		height: var(--h);
 	}
 	/* A measure: 14px thick, centred in the 28px gap beside its tile. Two line segments run from the tile's corners to
@@ -794,20 +779,91 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: var(--color-rich);
+		/* (grey since 2026-12-01: the measures were all in the blue, and loud. A tile's own turn blue while the
+		   pointer is on it: see below.) */
+		color: #b2b2b7; /* (it was #8e8e93 for an hour: still too present) */
+		/* (11px since 2026-12-02, as /data-api's hero measures: the user's. It was 10px.) */
 		font:
-			10px/1 var(--ff-mono),
+			11px/1 var(--ff-mono),
 			ui-monospace,
 			monospace;
 		white-space: nowrap;
 		pointer-events: none;
+		transition:
+			color 0.2s,
+			opacity 0.2s;
+	}
+	/* The pointer on a tile: its own measures are in the blue, and the other tiles' windows step back: paler, and
+	   without their ring and their shadow, and their measures are barely there. The same while the keyboard's focus
+	   is in a tile. */
+	.win {
+		transition:
+			opacity 0.2s,
+			box-shadow 0.2s;
+	}
+	.cell:has(:focus-visible) .dim {
+		--gap: 0px;
+		color: var(--color-rich);
+	}
+	.embed-wall:has(:focus-visible) .cell:not(:has(:focus-visible)) .win {
+		opacity: 0.6;
+		box-shadow:
+			0 0 0 1px transparent,
+			0 8px 24px transparent;
+	}
+	.embed-wall:has(:focus-visible) .cell:not(:has(:focus-visible)) .dim {
+		opacity: 0.3;
+	}
+	@media (hover: hover) {
+		.cell:hover .dim {
+			--gap: 0px;
+			color: var(--color-rich);
+		}
+		.embed-wall:has(.cell:hover) .cell:not(:hover) .win {
+			opacity: 0.6;
+			box-shadow:
+				0 0 0 1px transparent,
+				0 8px 24px transparent;
+		}
+		.embed-wall:has(.cell:hover) .cell:not(:hover) .dim {
+			opacity: 0.3;
+		}
+		/* a measure that is the next tile's too is blue with that tile as well */
+		.embed-wall .col .cell:has(+ .cell:hover) .dim.next {
+			--gap: 0px;
+			color: var(--color-rich);
+			opacity: 1;
+		}
+	}
+	/* (:has() cannot hold another :has(), hence the focus as a descendant of the next tile) */
+	.embed-wall .col .cell:has(+ .cell :focus-visible) .dim.next {
+		--gap: 0px;
+		color: var(--color-rich);
+		opacity: 1;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.dim,
+		.win {
+			transition: none;
+		}
+	}
+	/* (A try, 2026-12-01: the grey measures' lines are dashed, 3px on and 3px off (--gap), and a tile's own are whole
+	   while they are blue (--gap: 0). The ticks at their ends are whole in both. The lines were whole always:
+	   background: linear-gradient(currentColor, currentColor) center no-repeat.) */
+	.dim {
+		--gap: 3px;
+		--line: currentColor 0 3px, transparent 3px calc(3px + var(--gap));
 	}
 	.dim::before,
 	.dim::after {
 		content: '';
 		flex: 1;
 		opacity: 0.45;
-		background: linear-gradient(currentColor, currentColor) center no-repeat;
+		background: repeating-linear-gradient(90deg, var(--line)) center no-repeat;
+	}
+	.dim.right::before,
+	.dim.right::after {
+		background-image: repeating-linear-gradient(var(--line));
 	}
 	.dim.top,
 	.dim.bottom {
@@ -882,6 +938,7 @@
 			order: var(--o);
 		}
 		.cell {
+			flex-grow: 0;
 			height: var(--hp);
 		}
 		/* a phone's 12px gaps have no room for measures */
@@ -984,11 +1041,16 @@
 	/* Their size: a frame's drawing is --w by --t units, and a unit (--u) is as large as the canvas's width lets it
 	   be (the three frames and the two gaps between them are 244 units wide, and take about two thirds of the
 	   canvas: 360), at most 1.6px and at least 0.88px, times the zoom (--z, set on their row). The script's keep()
-	   has the same sum. */
+	   has the same sum. (Since 2026-12-01 they take a little more of it, 340, and a unit is 1.8px at most: the
+	   canvas is taller, and they were small in it. At 320 the last frame came up to the zoom buttons on a phone.) */
 	.canvas {
 		container-type: inline-size;
 	}
-	.canvas,
+	/* (the canvas is #f0f0f0 since 2026-12-01: Figma's own canvas grey, #f5f5f5, was tried first and was a little
+	   too light. It was the wall's --cover, #e9e9eb, as the post's picture box still is behind its photograph.) */
+	.canvas {
+		background: #f0f0f0;
+	}
 	.cover {
 		background: var(--cover);
 	}
@@ -1018,8 +1080,11 @@
 		outline-offset: -2px;
 		border-radius: 6px;
 	}
+	/* (--ui: Figma's own blue, for what is Figma's on the canvas: a frame's outline, handles, name and size label.
+	   Since 2026-12-01; they were in the page's blue, which the frames' drawings still are.) */
 	.frame {
-		--u: calc(clamp(0.88px, 100cqw / 360, 1.6px) * var(--z, 1));
+		--ui: #0d99ff;
+		--u: calc(clamp(0.88px, 100cqw / 340, 1.8px) * var(--z, 1));
 		width: calc(var(--u) * var(--w));
 		height: calc(var(--u) * var(--t));
 		position: relative;
@@ -1049,10 +1114,10 @@
 		margin-left: calc(var(--u) * 14);
 	}
 	.frame:hover {
-		box-shadow: 0 0 0 1px var(--color-rich);
+		box-shadow: 0 0 0 1px var(--ui);
 	}
 	.frame.picked {
-		box-shadow: 0 0 0 1.5px var(--color-rich);
+		box-shadow: 0 0 0 1.5px var(--ui);
 	}
 	.frame.picked::before {
 		content: '';
@@ -1064,10 +1129,10 @@
 			linear-gradient(#fff, #fff) right 1px top 1px / 4px 4px no-repeat,
 			linear-gradient(#fff, #fff) left 1px bottom 1px / 4px 4px no-repeat,
 			linear-gradient(#fff, #fff) right 1px bottom 1px / 4px 4px no-repeat,
-			linear-gradient(var(--color-rich), var(--color-rich)) left top / 6px 6px no-repeat,
-			linear-gradient(var(--color-rich), var(--color-rich)) right top / 6px 6px no-repeat,
-			linear-gradient(var(--color-rich), var(--color-rich)) left bottom / 6px 6px no-repeat,
-			linear-gradient(var(--color-rich), var(--color-rich)) right bottom / 6px 6px no-repeat;
+			linear-gradient(var(--ui), var(--ui)) left top / 6px 6px no-repeat,
+			linear-gradient(var(--ui), var(--ui)) right top / 6px 6px no-repeat,
+			linear-gradient(var(--ui), var(--ui)) left bottom / 6px 6px no-repeat,
+			linear-gradient(var(--ui), var(--ui)) right bottom / 6px 6px no-repeat;
 	}
 	.tag,
 	.size {
@@ -1084,7 +1149,7 @@
 		color: var(--color-mute);
 	}
 	.frame.picked .tag {
-		color: var(--color-rich);
+		color: var(--ui);
 	}
 	.size {
 		top: calc(100% + 5px);
@@ -1092,95 +1157,10 @@
 		padding: 2px 4px;
 		translate: -50% 0;
 		border-radius: 2px;
-		background: var(--color-rich);
+		background: var(--ui);
 		color: #fff;
-	}
-	/* The booking tile: a day (its weekday in small type over its date), a time, and the button that confirms. The
-	   chosen day is pale blue, the chosen time blue; a taken time is struck out. */
-	.day,
-	.slot {
-		border-radius: 4px;
-		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
-		color: var(--color-fg);
-		cursor: pointer;
-		transition:
-			background-color 0.15s,
-			box-shadow 0.15s,
-			color 0.15s;
-	}
-	.day {
-		display: grid;
-		place-content: center;
-		justify-items: center;
-		gap: 4px;
-		height: 40px;
-		font-size: 13px;
-		line-height: 1;
-		font-weight: 600;
-	}
-	.day span {
-		font:
-			400 9px/1 var(--ff-mono),
-			ui-monospace,
-			monospace;
-		color: var(--color-mute);
-	}
-	.slot {
-		height: 26px;
-		font:
-			11px/1 var(--ff-mono),
-			ui-monospace,
-			monospace;
-		font-variant-numeric: tabular-nums;
-	}
-	.day:hover,
-	.slot:hover:enabled {
-		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.3);
-	}
-	.day[aria-pressed='true'] {
-		background: color-mix(in srgb, var(--color-rich) 8%, white);
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-rich) 45%, white);
-		color: var(--color-rich);
-	}
-	.day[aria-pressed='true'] span {
-		color: inherit;
-	}
-	.slot[aria-pressed='true'] {
-		background: var(--color-rich);
-		box-shadow: none;
-		color: #fff;
-	}
-	.slot:disabled {
-		background: rgb(0 0 0 / 0.04);
-		box-shadow: none;
-		color: var(--color-soft);
-		text-decoration: line-through;
-		cursor: default;
-	}
-	.confirm {
-		flex: none;
-		height: 26px;
-		padding: 0 12px;
-		border-radius: 4px;
-		background: var(--color-rich);
-		font-size: 12px;
-		line-height: 1;
-		font-weight: 500;
-		color: #fff;
-		cursor: pointer;
-		transition:
-			background-color 0.15s,
-			color 0.15s;
-	}
-	.confirm:disabled {
-		background: rgb(0 0 0 / 0.07);
-		color: var(--color-soft);
-		cursor: default;
 	}
 	.frame:focus-visible,
-	.day:focus-visible,
-	.slot:focus-visible,
-	.confirm:focus-visible,
 	.tick:focus-visible {
 		outline: 2px solid var(--color-rich);
 		outline-offset: 2px;

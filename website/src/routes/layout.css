@@ -161,6 +161,116 @@ html[data-hero-cta='off'] .hero-cta {
 	}
 }
 
+/* The figures' kit, for the drawings of /preview-api and /data-api (the /embeds components each carry their own
+   copy of these): the pale grey paper a figure lies on, a window on it (8px corners cut to 6, a hairline ring and a
+   soft shadow, as the hero wall's windows), the window's 36px mono bar, a blue badge for the one fact a drawing
+   points at, and the tabs that stand on a window (as block 05's on /embeds, components/SecurityQA.svelte). */
+@layer components {
+	.fig-paper {
+		border-radius: 6px;
+		background: #f4f4f5;
+	}
+	.fig-win {
+		overflow: hidden;
+		border-radius: 6px;
+		background: #fff;
+		box-shadow:
+			0 0 0 1px rgb(0 0 0 / 0.08),
+			0 8px 24px rgb(0 0 0 / calc(0.06 * var(--drop, 1)));
+	}
+	.fig-bar {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 8px;
+		height: 36px;
+		padding: 0 16px;
+		border-bottom: 1px solid rgb(0 0 0 / 0.07);
+		font:
+			12px/1 var(--ff-mono),
+			ui-monospace,
+			monospace;
+		color: var(--color-fg);
+		white-space: nowrap;
+	}
+	.fig-mono {
+		font:
+			11px/1 var(--ff-mono),
+			ui-monospace,
+			monospace;
+		color: var(--color-mute);
+	}
+	.fig-chip {
+		display: inline-block;
+		padding: 4px 6px;
+		border-radius: 2px;
+		background: color-mix(in srgb, var(--color-rich) 10%, transparent);
+		font:
+			11px/1 var(--ff-mono),
+			ui-monospace,
+			monospace;
+		color: var(--color-rich);
+		white-space: nowrap;
+	}
+	.fig-chip.grey {
+		background: rgb(0 0 0 / 0.06);
+		color: var(--color-mute);
+	}
+	/* the tabs: the chosen one is white and one piece with the window under it (whose top left corner is then square:
+	   .fig-tabs + .fig-win) */
+	.fig-tabs {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		gap: 4px;
+		height: 28px;
+	}
+	.fig-tabs + .fig-win {
+		border-top-left-radius: 0;
+	}
+	.fig-tabs button {
+		position: relative;
+		height: 28px;
+		padding: 0 12px;
+		border-radius: 6px 6px 0 0;
+		background: rgb(0 0 0 / 0.04);
+		font:
+			12px/1 var(--ff-mono),
+			ui-monospace,
+			monospace;
+		white-space: nowrap;
+		color: var(--color-mute);
+		cursor: pointer;
+		transition:
+			color 0.15s,
+			background-color 0.15s;
+	}
+	.fig-tabs button:hover {
+		color: var(--color-fg);
+	}
+	.fig-tabs button:not([aria-pressed='true']):hover {
+		background: rgb(0 0 0 / 0.08);
+	}
+	.fig-tabs button[aria-pressed='true'] {
+		background: #fff;
+		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+		color: var(--color-fg);
+	}
+	.fig-tabs button[aria-pressed='true']::after {
+		position: absolute;
+		right: 0;
+		bottom: -1px;
+		left: 0;
+		height: 2px;
+		background: #fff;
+		content: '';
+	}
+	.fig-tabs button:focus-visible {
+		outline: 2px solid var(--color-rich);
+		outline-offset: 1px;
+	}
+}
+
 /* Inline links inside copy rendered with {@html} */
 .prose-links a {
 	@apply font-medium text-blue underline decoration-blue/30 underline-offset-2 hover:decoration-blue;

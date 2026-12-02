@@ -1,8 +1,12 @@
 <script lang="ts">
 	// The figure of the "For developers" block on /embeds: "connect once" as a drawing, straight on the page (no
 	// paper, no card). On the left five links, each a provider's mark in a white tile (block 04's tiles) with its URL;
-	// thin lines run from all five into one node, the endpoint; one line leaves the node for a window with the embed
-	// of the link picked. The picked link's line is blue, the others grey.
+	// thin lines run from all five into one node, the endpoint; one line leaves the node for the embed of the link
+	// picked. The picked link's line is blue, the others grey.
+	// The embed stands on the page by itself since 2026-12-01, the line out of the node ending at its left edge, its
+	// right edge on the page's; under it one small line: whose it is at the left, how it is sized at the right. (It
+	// was in a white window, those two in the window's bar: components/EndpointHub4.svelte, /embeds-4's. Where the
+	// notes below say "the window", they mean the embed.)
 	// The links take turns on their own (every TURN seconds; not while the pointer or the keyboard's focus is in the
 	// figure, nor out of view, nor with reduced motion); pointing at one, or pressing it, picks it. A tile of the
 	// hero's wall names its provider on its way here (lib/endpoint.svelte.ts), and that one is picked.
@@ -56,6 +60,9 @@
 	// (The window had a foot with each URL's options, as the API answered them: start time, end time, captions; track
 	// list, on; hide media, max width; layout, height; small card. It is gone: options are the next block's matter.)
 	const TURN = 4;
+	// (All five embeds are one width, 400px. For a moment the cards were narrower than the players and the design
+	// file, the post 300px and the article 320px, as they were in the window; the embed's left edge, where the line
+	// out of the node ends, then moved with every turn.)
 	// The drawing's measures, in px: a link's row, and so the figure's height and the node's level (its middle).
 	const ROW = 68;
 	const H = ROW * ITEMS.length;
@@ -185,12 +192,12 @@
 	{#key active}<span class="out max-lg:hidden" aria-hidden="true"></span>{/key}
 	<span class="stem lg:hidden" aria-hidden="true"></span>
 
-	<!-- the embed that comes back -->
-	<div class="win overflow-hidden rounded-md bg-white" aria-hidden="true">
-		<!-- the bar: whose embed it is, and how it is sized (the left end said "html", the answer's field) -->
-		<div class="bar"><b>{name}</b><span class="ml-auto text-mute">{size}</span></div>
+	<!-- the embed that comes back: straight on the page, one width for all five, and under it whose it is and how it
+	     is sized. Under lg its room is one height for all five too, so nothing under the figure moves as they take
+	     turns. -->
+	<div class="stage" aria-hidden="true">
 		{#key active}
-			<div class="swap grid place-items-center p-5">
+			<div class="swap">
 				{#if id === 'youtube'}
 					<div class="tint relative aspect-video w-full overflow-hidden rounded-sm">
 						<!-- (the video's title is long, and is cut at the player's edge, as YouTube's own player cuts it; it is
@@ -235,8 +242,8 @@
 					     post itself, NASA's drawn avatar and the Webb mirror, the same thing twice on a page; then the
 					     real post our docs show, Reza Zadeh's of 2020, with made-up counts on it; then an invented
 					     post, "Nora Field" on a slow train.) -->
-					<!-- (228px at most, as it was with the foot under it: taller, its grey box was too big) -->
-					<div class="card flex h-full max-h-[228px] w-full max-w-[300px] flex-col rounded-md p-3.5">
+					<!-- (228px tall, as it was in the window: taller, its grey box was too big) -->
+					<div class="card flex h-[228px] w-full flex-col rounded-md p-3.5">
 						<div class="flex items-center gap-2">
 							<span class="tint2 size-7 flex-none rounded-full"></span>
 							<div>
@@ -275,7 +282,7 @@
 				{:else}
 					<!-- the article's summary card, as block 02's card: a grey box for its picture, then the site, the title
 					     and the description, which are the page's own (cut to two lines each) -->
-					<div class="card flex h-full max-h-[228px] w-full max-w-[320px] flex-col overflow-hidden rounded-md">
+					<div class="card flex h-[228px] w-full flex-col overflow-hidden rounded-md">
 						<div class="tint min-h-[56px] flex-1"></div>
 						<div class="shrink-0 p-3">
 							<p class="flex items-center gap-1.5 text-[10px] leading-none text-mute"><img src={logo('theverge')} alt="" width="10" height="10" />The Verge</p>
@@ -284,6 +291,8 @@
 						</div>
 					</div>
 				{/if}
+				<!-- whose embed it is, and how it is sized (they were the two ends of the window's bar) -->
+				<p class="cap"><span class="text-fg">{name}</span><span>{size}</span></p>
 			</div>
 		{/key}
 	</div>
@@ -311,9 +320,12 @@
 		.out {
 			flex: 1 0 32px;
 		}
-		.win {
+		/* (the embed is lowered by half of what its line of words takes, 24px: the line out of the node then meets
+		   the embed's middle, not the middle of the embed and the words) */
+		.stage {
 			flex: 0 1 400px;
 			min-width: 0;
+			translate: 0 12px;
 		}
 	}
 	/* a link: its mark's tile, then its URL; the row is --row tall, so the lines' ends are level with the tiles */
@@ -491,31 +503,21 @@
 			transform: scaleX(0);
 		}
 	}
-	.win {
-		box-shadow:
-			0 0 0 1px rgb(0 0 0 / 0.08),
-			0 8px 24px rgb(0 0 0 / calc(0.06 * var(--drop, 1)));
-	}
-	.bar {
+	/* the embed's line of words: the provider at the left, the size at the right, in the type the window's bar had */
+	.cap {
 		display: flex;
-		align-items: center;
-		height: 36px;
-		padding: 0 16px;
-		border-bottom: 1px solid rgb(0 0 0 / 0.07);
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: 12px;
 		font:
 			12px/1 var(--ff-mono),
 			ui-monospace,
 			monospace;
+		color: var(--color-mute);
 		white-space: nowrap;
 	}
-	.bar b {
-		font-weight: inherit;
-		color: var(--color-rich);
-	}
-	/* the embed comes in after its lines; its box is one height (the figure's, less the bar), so the window is too:
-	   as tall as the links' column. (It was 36px less, for the foot with the options.) */
+	/* the embed comes in after its lines */
 	.swap {
-		height: calc(var(--h) - 36px);
 		animation: swap 0.2s ease-out 0.25s both;
 	}
 	@keyframes swap {
@@ -580,8 +582,13 @@
 			margin: 8px 0;
 			background: var(--color-rich);
 		}
-		.swap {
-			height: 248px;
+		/* the embed's room: in the middle, as wide as the embed at most, and as tall as the tallest of the five with
+		   its line of words (228px and 24px) */
+		.stage {
+			justify-self: center;
+			width: 100%;
+			max-width: 400px;
+			height: 252px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

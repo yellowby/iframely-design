@@ -10,11 +10,20 @@
 	// Under lg there are no margins: the window, then the notes as a list.
 	// The file name and the sizes are illustrative.
 
+	import { untrack } from 'svelte';
 	import { parts } from '#lib/copy.ts';
 
 	// items: the block's four cards as [title, text]: click-to-play, lazy loading, predictive height, one at a time.
 	// A text may have links in it, written [as this](/docs/lazy-load) (lib/copy.ts).
-	let { items }: { items: string[][] } = $props();
+	// brands (/embeds, since 2026-12-01; /embeds-4 keeps the figure without it): the players' buttons are in their
+	// providers' colours, not the page's blue. The cover's is YouTube's red, and so is its progress bar; the three
+	// small players are YouTube's, Vimeo's and Twitch's, as the three of block 02 (components/OptionsDemo.svelte):
+	// the one playing has its button and its bar in its provider's colour, the others' buttons are grey until they
+	// play. They have no names on them. (Without it the one playing is blue. For an hour all three were in their
+	// colours, playing or not, each with its provider's name in its corner.)
+	let { items, brands = false }: { items: string[][]; brands?: boolean } = $props();
+	// YouTube's, Vimeo's, Twitch's
+	const BRAND = ['#f00', '#1ab7ea', '#9146ff'];
 	// the order down the article, as indices of items
 	const ORDER = [0, 2, 3, 1];
 	// a note's place: the left margin or the right one, turn about
@@ -24,7 +33,9 @@
 	// the one player that plays, of the article's four: 0 to 2 are the three small ones, COVER the click-to-play
 	// video, -1 none. Pressing one stops whichever was playing.
 	const COVER = 9;
-	let playing = $state(1);
+	// (to begin with the first of the three plays where they are in their colours, YouTube's red, as in block 02;
+	// without brands it is the second)
+	let playing = $state(untrack(() => (brands ? 0 : 1)));
 	const played = $derived(playing === COVER);
 </script>
 
@@ -43,12 +54,13 @@
 				{@render lines(92, 64)}
 				<button type="button" class="cover" aria-label={played ? 'Pause' : 'Play'} aria-pressed={played} onclick={() => (playing = played ? -1 : COVER)}>
 					<span class="tagline {played ? 'text-mute' : 'text-rich'}">{played ? 'full player · 540 KB' : 'cover · 40 KB'}</span>
-					<!-- YouTube's own play button shape (as the hero's video tile and the menu's scene), in the page's blue -->
+					<!-- YouTube's own play button shape (as the hero's video tile and the menu's scene), in the page's blue,
+					     or with brands in YouTube's red -->
 					<svg class="yt" width="58" height="41" viewBox="0 0 68 48" aria-hidden="true">
-						<path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.950-1.480-16.260z" fill="var(--color-rich)" />
+						<path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.950-1.480-16.260z" fill={brands ? '#f00' : 'var(--color-rich)'} />
 						<path d={played ? 'M26 15h6v18h-6zM36 15h6v18h-6z' : 'M45 24 27 14v20z'} fill="#fff" />
 					</svg>
-					{#if played}<span class="track"><span class="fill"></span></span>{/if}
+					{#if played}<span class="track"><span class="fill" style:background={brands ? BRAND[0] : undefined}></span></span>{/if}
 				</button>
 			</div>
 		</div>
@@ -66,8 +78,8 @@
 			<div class="mt-4 grid grid-cols-3 gap-3">
 				{#each [0, 1, 2] as i (i)}
 					<button type="button" class="mini" aria-label={playing === i ? 'Pause' : 'Play'} aria-pressed={playing === i} onclick={() => (playing = playing === i ? -1 : i)}>
-						<span class="play small" class:idle={playing !== i}><svg width="10" height="10" viewBox="0 0 14 14" fill="#fff" aria-hidden="true"><path d={playing === i ? 'M3 2h3v10H3zM8 2h3v10H8z' : 'M3 1.5v11l9-5.5z'} /></svg></span>
-						{#if playing === i}<span class="track"><span class="fill"></span></span>{/if}
+						<span class="play small" class:idle={playing !== i} style:background={brands && playing === i ? BRAND[i] : undefined}><svg width="10" height="10" viewBox="0 0 14 14" fill="#fff" aria-hidden="true"><path d={playing === i ? 'M3 2h3v10H3zM8 2h3v10H8z' : 'M3 1.5v11l9-5.5z'} /></svg></span>
+						{#if playing === i}<span class="track"><span class="fill" style:background={brands ? BRAND[i] : undefined}></span></span>{/if}
 					</button>
 				{/each}
 			</div>

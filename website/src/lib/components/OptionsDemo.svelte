@@ -34,8 +34,14 @@
 		one = false,
 		unmarked = false,
 		low = false,
-		card = false
-	}: { scene?: number; plain?: boolean; max?: number; yt?: boolean; one?: boolean; unmarked?: boolean; low?: boolean; card?: boolean } = $props();
+		card = false,
+		brands = false
+	}: { scene?: number; plain?: boolean; max?: number; yt?: boolean; one?: boolean; unmarked?: boolean; low?: boolean; card?: boolean; brands?: boolean } = $props();
+	// brands (/embeds, since 2026-12-01; /embeds-4 keeps the scene without it): scene 1's three players are YouTube,
+	// Vimeo and Twitch (the third was Wistia), and the one playing has its button and its progress bar in its
+	// provider's colour; the others' buttons are grey until they play. (Without it the one playing is in the page's
+	// blue. For an hour all three buttons were in their colours, playing or not.)
+	const BRAND = ['#f00', '#1ab7ea', '#9146ff'];
 
 	// 0
 	let start = $state(true);
@@ -47,7 +53,7 @@
 	// one stops whichever was playing. The first plays to begin with. Without it all three play while current is not
 	// -1, and only the Play switch under them starts and stops them.
 	// (with one the three are all video players: the third was SoundCloud there too)
-	const PLAYERS = $derived(['YouTube', 'Vimeo', one ? 'Wistia' : 'SoundCloud']);
+	const PLAYERS = $derived(['YouTube', 'Vimeo', brands ? 'Twitch' : one ? 'Wistia' : 'SoundCloud']);
 	let current = $state(0); // the one that plays; -1: none
 	let last = $state(0); // the one the last call went to
 	let muted = $state(false);
@@ -152,7 +158,7 @@
 									onclick={one ? () => press(i) : undefined}
 								>
 									<span class="absolute top-2 left-2.5 font-mono text-[10px] leading-none text-mute">{name}</span>
-									<span class="play small" class:idle={one && !playing}>
+									<span class="play small" class:idle={one && !playing} style:background={brands && playing ? BRAND[i] : undefined}>
 										<svg width="11" height="11" viewBox="0 0 14 14" fill="#fff" aria-hidden="true"><path d={playing ? 'M3 2h3v10H3zM8 2h3v10H8z' : 'M3 1.5v11l9-5.5z'} /></svg>
 									</span>
 									<!-- the speaker, crossed out when muted (with one it is 18px, not 14px: it was hard to make out) -->
@@ -160,7 +166,7 @@
 										<path d="M2 5.5h2L7 3v8L4 8.5H2z" />
 										{#if muted}<path d="M9.5 5.5l3 3M12.5 5.5l-3 3" />{:else}<path d="M9.5 5a3 3 0 0 1 0 4" />{/if}
 									</svg>
-									<span class="track"><span class="fill run" style="--from:{one ? 0 : [22, 48, 9][i]}%;--dur:{[26, 34, 30][i]}s"></span></span>
+									<span class="track"><span class="fill run" style="--from:{one ? 0 : [22, 48, 9][i]}%;--dur:{[26, 34, 30][i]}s" style:background={brands ? BRAND[i] : undefined}></span></span>
 								</svelte:element>
 								<div class="mt-2.5 h-2 w-[80%] rounded-full bg-black/8"></div>
 								<div class="mt-2 h-2 w-[55%] rounded-full bg-black/8"></div>

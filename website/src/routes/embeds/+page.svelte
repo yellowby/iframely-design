@@ -18,7 +18,8 @@
 	import { parts } from '#lib/copy.ts';
 
 	// The Rich Media page. Its earlier iterations are kept beside it: /embeds-1 (the first page, at /embeds until
-	// 2026-11-23), /embeds-2 and /embeds-3; this one was /embeds-4.
+	// 2026-11-23), /embeds-2, /embeds-3 and /embeds-4 (this page as it stood on 2026-12-01; a component that is to
+	// change here is forked first, or given a switch that only this page turns on, so that the copy stays as it was).
 	// Copy: the iframely-marketing demo site (demos/website, /embeds; plans/website/embeds-page-copy.md, draft 2, 2026-10-27).
 	// "For developers": three ways in, as heading and text: from your back-end, from your editor, from the page.
 	// The links are in the copy, as in the blocks below: in square brackets with their address (lib/copy.ts).
@@ -131,7 +132,9 @@
 		</p>
 	</div>
 	<!-- the stickers are links to the providers' pages; bare: the paper alone, with no card and no foot -->
-	<div class="mt-14"><ProviderWall links tame bare /></div>
+	<!-- (orbit, 2026-12-01: a soft glow goes slowly round the paper's edge, clockwise, in the colours of the stickers
+	     it passes; /embeds-4 has the paper without it) -->
+	<div class="mt-14"><ProviderWall links tame bare orbit /></div>
 </section>
 
 <!-- A card's text with its links (lib/copy.ts): plain words, and the taglines' link (.copy-link, routes/layout.css) -->
@@ -286,7 +289,10 @@
 			Every part of Iframely is yours to adjust, through settings, query-string parameters and design editors.
 		</p>
 	</div>
-	<div class="mt-14"><CustomizeList items={customize} /></div>
+	<!-- (brands, 2026-12-01: the three players of the second scene are YouTube, Vimeo and Twitch, and the one playing
+	     has its button and its bar in its provider's colour; the third was Wistia and the one playing blue, as
+	     /embeds-4 has them) -->
+	<div class="mt-14"><CustomizeList items={customize} brands /></div>
 </section>
 
 <!-- "Performance". The lead card (click-to-play) is as wide as the page: its text and link on the left, its scene's
@@ -305,7 +311,10 @@
 	</div>
 	<!-- One annotated figure, not cards (components/ReadersFigure.svelte): a tall article window with the four texts in
 	     the margins. (/embeds-3 has this block as a wide lead card, click-to-play, and three small cards under it.) -->
-	<div class="mt-14"><ReadersFigure items={performance} /></div>
+	<!-- (brands, 2026-12-01: the cover's play button is YouTube's red, and of the three small players the one playing
+	     has its button and its bar in its provider's colour, YouTube's, Vimeo's or Twitch's, as block 02's; all
+	     were the page's blue, as /embeds-4 has them) -->
+	<div class="mt-14"><ReadersFigure items={performance} brands /></div>
 </section>
 
 <!-- "For your product team": the page's block head (tag, heading on the left, the opening paragraph on the right), then

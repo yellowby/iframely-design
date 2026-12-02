@@ -16,7 +16,14 @@
 
 	// items: heading, text (it may have links in it, written [as this](/docs/options)); the scene is the item's place
 	// in the list
-	let { items }: { items: string[][] } = $props();
+	// brands: the second scene's three players in their providers' colours (OptionsDemo's brands; /embeds since
+	// 2026-12-01, not /embeds-4)
+	// figure: another scene in place of OptionsDemo, given the place of the item shown (/preview-api's Cards block
+	// since 2026-12-01: one card that turns from look to look, components/CardMorph.svelte). It changes by itself,
+	// so it gets `active` at once, not `shown`.
+	// turns: how long each item has its turn, in seconds, when they are not all TURN (/preview-api's Cards block:
+	// as long as the item's looks of the card take, CardMorph's lookTurns)
+	let { items, brands = false, figure, turns }: { items: string[][]; brands?: boolean; figure?: import('svelte').Snippet<[number]>; turns?: number[] } = $props();
 	const TURN = 9;
 
 	let active = $state(0);
@@ -58,7 +65,7 @@
 	});
 </script>
 
-<div bind:this={box} class="box grid gap-x-16 gap-y-8 lg:grid-cols-2" class:idle={!seen} style="--turn:{TURN}s">
+<div bind:this={box} class="box grid gap-x-16 gap-y-8 lg:grid-cols-2" class:idle={!seen} style="--turn:{turns?.[active] ?? TURN}s">
 	<!-- the copy, under the block's heading: the rule of the one shown is on the heading's left edge -->
 	<div class="self-start">
 		{#each items as [name, body], i (name)}
@@ -85,7 +92,12 @@
 	     above. Under lg it comes first, over the copy, as tall as its window: the scene stays in sight while the
 	     texts are pressed. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="scene max-lg:order-first lg:-ml-6" class:out onclick={() => run++}><OptionsDemo scene={shown} plain max={560} yt one unmarked low card /></div>
+	<!-- (With a figure of the caller's, from lg the paper is as tall as the copy's words, not as its items: it starts
+	     at the first heading's top and ends at the last text's foot, 16px inside the items' own padding at each
+	     end. /embeds's paper is as it was, as tall as the items.) -->
+	<div class="scene max-lg:order-first lg:-ml-6 {figure ? 'lg:my-4' : ''}" class:out onclick={() => run++}>
+		{#if figure}{@render figure(active)}{:else}<OptionsDemo scene={shown} plain max={560} yt one unmarked low card {brands} />{/if}
+	</div>
 </div>
 
 <style>

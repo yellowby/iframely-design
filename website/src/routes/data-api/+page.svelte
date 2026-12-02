@@ -1,313 +1,230 @@
 <script lang="ts">
 	import Hero from '#lib/components/Hero.svelte';
-	import Section from '#lib/components/Section.svelte';
 	import Button from '#lib/components/Button.svelte';
-	import Cards from '#lib/components/Cards.svelte';
-	import Code from '#lib/components/Code.svelte';
-	import Tabs from '#lib/components/Tabs.svelte';
-	import Table from '#lib/components/Table.svelte';
-	import Faq from '#lib/components/Faq.svelte';
-	import Cta from '#lib/components/Cta.svelte';
-	import PricingBlock from '#lib/components/PricingBlock.svelte';
 	import PageMeta from '#lib/components/PageMeta.svelte';
-	import Scene from '#lib/components/Scene.svelte';
+	import BlockHead from '#lib/components/BlockHead.svelte';
 	import CtaWindow from '#lib/components/CtaWindow.svelte';
-	import {
-		accessSample,
-		blockedSample,
-		dataApiCurl,
-		dataApiNode,
-		dataApiPython,
-		mcpInstall
-	} from '#lib/data/samples.ts';
+	import AskStrip from '#lib/components/AskStrip.svelte';
+	import Faq from '#lib/components/Faq.svelte';
+	import DataHero from '#lib/components/DataHero.svelte';
+	import ModeCards from '#lib/components/ModeCards.svelte';
+	import ResponseFigure from '#lib/components/ResponseFigure.svelte';
+	import SourcingLine from '#lib/components/SourcingLine.svelte';
+	import RecordFigure from '#lib/components/RecordFigure.svelte';
+
+	// The Data API page, rebuilt 2026-11-30, and redrawn on 2026-12-02 at the user's word.
+	// Copy: the iframely-marketing demo site as of 2026-11-24 (demos/website, /data-api; plans/website/
+	// data-api-page-copy.md, draft 1), word for word and in its order: the hero and four sections. The demo's
+	// internal notes are not here.
+	// Design: /embeds's and /preview-api's language (a numbered tag, the heading on the left and the tagline on the
+	// right, then one drawn idea for each block), with this page's own figures (components/DataHero, ModeCards,
+	// ResponseFigure, SourcingLine, RecordFigure). No scene from the home page, and no customers' logos: there is no
+	// social proof for the Data API yet (the demo's note).
+	// The words inside the figures that are not the demo's are drafts.
+	// The redraw of 2026-12-02:
+	//   the hero's heading is balanced over its two lines; its text ends before the demo's "Same price, same API
+	//   key as previews."; its scene has no link with a forked line over it, and is drawn as the other two product
+	//   pages' are (windows with what is in them written out, measures in the gaps); the person's side is the
+	//   preview card alone, with no chat round it;
+	//   01: the five modes as five plain cards (it was a list beside a sequence on grey paper, and for some hours
+	//   a settings window with the modes taking turns);
+	//   02: one annotated figure, as /embeds's block 03: the answer in the page's middle, the four texts in the
+	//   margins as notes (it was a list beside the answer's JSON, and for an hour a line across the page);
+	//   03: a line with the handshake's three steps on it, as /embeds's timeline (it was a visitor's badge and a
+	//   sheet of signals on grey paper, and for an hour a strip of pills); its three texts have no numbers, and
+	//   its three links are gone;
+	//   04: the record as it comes, in JSON5 in a plain window (it was JSON on a torn slip on grey paper, and for
+	//   an hour read out in rows); its link to the docs is gone;
+	//   the demo's quick start (ours 05: three steps beside the first request) is gone; its FAQ ("Good to know",
+	//   three questions, under the call to action) is drawn as /pricing's;
+	//   the closing block is the home page's as it is there (it was this page's own, which carried the price: "Same
+	//   price as previews", "One hit per URL per hour, 2,000 free every month, and you don't pay when a site turns
+	//   us away.", with "Get an API key" and "See pricing").
+	// The figures of 2026-11-30 are kept in their files, off the page: components/TwoWays, ModesPicker, ResponseMap,
+	// GuestBadge, RecordSlip, RequestWindow.
+	// The blocks' tags, 2026-12-01: one word each, the block's subject, as on /embeds and /preview-api: Modes,
+	// Response, Sourcing, Record. They were the demo's "What does your system do?", "What you get", "Responsibly
+	// sourced" and "The record"; the comments below still call the blocks by those.
+
+	// The processing modes, named as in the docs: name, the value in a request, what it is for.
+	const modes = [
+		['Assist', 'assist', 'An assistant helps a person with a link they shared.'],
+		['Discover', 'discover', 'A feed recommends links to other people.'],
+		// (DRAFT, 2026-12-02: ours, so that it takes two lines in its card as the other four do; the demo's is "An
+		// index finds pages later.")
+		['Search', 'search', 'An index stores pages so people can find them later.'],
+		['AI-Input', 'ai-input', 'An AI model reads a page to answer a live question.'],
+		['AI-Train', 'ai-train', 'A model trains on pages, where sites opt in.']
+	];
+	// "What you get": the four kinds of content, in the order of the answer's fields
+	const content = [
+		['Preview data', 'Meta and links: titles, descriptions, images, authors, site names and media links, in every processing mode.'],
+		['Entities', 'The facts a page declares about itself, such as an article, a product, an event, a person or a recipe.'],
+		['An excerpt', 'A short snippet of the page, with the links it contains.'],
+		// (OUR WORDING, at the user's word: the copy's has Markdown twice, "…or the publisher's own Markdown when they
+		// offer it.")
+		['Full text', "The whole page as clean Markdown, or the publisher's own version when they offer one."]
+	];
+	// "Responsibly sourced": the handshake's three parts, and the signals
+	const handshake = [
+		['Web Bot Auth', 'Cryptographic signatures confirm each request comes from Iframely.'],
+		// (OUR WORDING, 2026-12-02, at the user's word ("truncate a little second block's tagline"): cut so that it
+		// takes two lines at 1440, as the other two texts do. The copy's: "Your app is introduced to the site, along
+		// with the processing mode you declared.")
+		['Transitive trust', 'Your app and its processing mode are introduced to the site.'],
+		["The site's content and signals", 'Iframely listens to de facto standard use signals. Publishers can also set rules for Iframely or individual apps.']
+	];
+	// (the Publisher Console first, then Content Signals before robots.txt, at the user's word, 2026-12-02; the
+	// Console was the last and robots.txt the first; and one "License" where the copy has "Creative Commons" and "RSL", the same day: seven signals, not eight)
+	const signals = ['Iframely Publisher Console', 'Content Signals', 'robots.txt', 'Robots meta tags', 'License', 'llms.txt', 'Paywall markers'];
+	// "Good to know": the demo's three questions
+	const faq = [
+		{
+			q: 'Does "allowed" mean I can use the content for anything?',
+			a: "No. It means Iframely allows that content for the processing mode you declared. Another purpose needs another mode, and the site's terms still apply: Iframely is a technical intermediary and grants no rights to third-party content."
+		},
+		{ q: 'Can you crawl my list of sites?', a: "No. The Data API fetches only the URLs you send, one per request. It doesn't follow links or map sites." },
+		{ q: 'What about training?', a: "Training has its own processing mode and its own agent. Beyond preview data, it needs the site's opt-in." }
+	];
 </script>
 
 <PageMeta
-	title="Data API: readable content for any URL, with the publisher's permissions | Iframely"
-	description="Metadata, entities, excerpts and Markdown full text for any URL, read for a declared purpose by a signed agent, with how the publisher's signals and settings were applied returned on every result."
+	title="Data API: structured URL data, responsibly sourced | Iframely"
+	description="URL data for automated systems and AI: titles, images, entities, excerpts and up to full Markdown, fetched by an agent that respects publishers. Same price as previews."
 />
 
+<!-- The hero, built as /embeds's (the rule for the product pages, 2026-11-30): no tag over the heading; heading,
+     text and buttons in one column; the scene under them, as wide as the page. The scene is the figure the demo
+     asks for: one shared link going two ways, a preview card for a person and labelled data for a system
+     (components/DataHero.svelte). -->
 <Hero
-	eyebrow="Data API"
 	product
+	balance
 	endpoint="iframe.ly/api/data"
-	title="The web reader that can show its permissions"
-	sub="Tell us why you are reading a URL. We read it once, as a signed and named agent, and return what the publisher allows for that purpose: metadata, links, entities, an excerpt, Markdown full text. With every result comes the <code>access</code> object, the record of why."
+	title="Structured URL data, responsibly sourced"
+	sub="For your automated systems, Iframely fetches each link with a dedicated agent that respects publishers. You get titles and preview images, entities and excerpts, up to full Markdown, plus a record of what you can use as a good web citizen."
 >
 	<Button href="#signup">Get an API key</Button>
+	<!-- the hero's buttons are /embeds's on every product page (2026-11-30; the demo's second was "Which API do I
+	     need?", to block 01, #which-api) -->
 	<Button href="/try" variant="secondary">Try a link</Button>
-	<!-- the home page's Data API scene, under the copy, as the wall of embeds on /embeds -->
-	{#snippet below()}<Scene scene="data" class="min-h-[480px]" />{/snippet}
+	{#snippet below()}<DataHero />{/snippet}
 </Hero>
 
-<!-- the call to action straight after the hero scene, as on /embeds (components/CtaWindow.svelte) -->
-<div class="hero-cta wrap -mt-7 mb-10 md:-mt-13">
+<!-- The page's rhythm is /embeds's: 128px between any two blocks; the first block has 48px above. -->
+
+<!-- 01, preview or processing: the section's text beside the heading, then the copy's five processing modes as
+     five plain cards in a row: name, what it is for, its value in a request (components/ModeCards.svelte). -->
+<section id="which-api" class="wrap scroll-mt-[calc(var(--header-h)+24px)] pt-12 pb-16">
+	<BlockHead num="01" tag="Modes" title="Automated processing starts with goodwill. It costs you nothing.">
+		<!-- (one paragraph since the evening of 2026-12-02, at the user's word: the copy's two run together. Twice
+		     that evening its last sentence was tried as a small note under the cards, and twice it came back here.
+		     That sentence was the copy's "Your mode also shapes what you get back: we apply each site's signals for
+		     that purpose."; the user asked for it to fit one line, so it is cut short: OUR WORDING.) -->
+		<!-- ("processing modes" is a link to the docs' page of that name, /docs/processing-modes, at the user's word) -->
+		<p class="t-body text-tagline">
+			Previews are for people. Everything else is automated processing, and sites need to know what kind. Iframely
+			makes that easy with <a href="/docs/processing-modes">processing modes</a>. Choose the one that fits, once in your settings or with each request,
+			and we pass it on to the site behind each link. Your mode also shapes what you get back from each site.
+		</p>
+	</BlockHead>
+	<!-- (from lg the cards start 52px higher than a block's figure does elsewhere, 4px under the text's foot and not
+	     56px: the row goes down from the top left, so its first cards are under the short heading, far from it,
+	     and only the last ones are under the text, the third 44px under it) -->
+	<!-- (five explorations of the cards were tried under them that evening, and all dropped at the user's word: a
+	     line along the steps, a mark for each mode, two levels, each mode's defaults as ticks, no cards) -->
+	<div class="mt-14 lg:mt-1"><ModeCards items={modes} /></div>
+</section>
+
+<!-- 02, what you get: the answer as a tall window in the page's middle, and the four kinds of content in the
+     margins as notes, each joined to its part of the answer; the first part is the Preview API's, in grey, the
+     other three the Data API's, in blue (components/ResponseFigure.svelte). -->
+<section id="what-you-get" class="wrap scroll-mt-[calc(var(--header-h)+24px)] py-16">
+	<BlockHead num="02" tag="Response" title="The Data API takes the Preview API further">
+		<p class="t-body text-tagline">
+			Every processing mode starts with the data you know from <a href="/preview-api">previews</a>. Depending on what your software does and
+			what the site allows, the Data API adds the rest.
+		</p>
+	</BlockHead>
+	<div class="mt-14"><ResponseFigure items={content} /></div>
+</section>
+
+<!-- 03, responsibly sourced: the handshake as a line across the page with its three steps on it, in the manner of
+     /embeds's timeline (components/SourcingLine.svelte): under each step its text, then what it puts on the wire;
+     the signals are the third step's lines. The user's choice of three tries, 2026-12-02 (the other two: one
+     window in three panes; no figure, the signals as a row of pills). The section's three links are gone, at the
+     user's word ("Verify our agents", "See how we compare", "See the defaults for each processing mode"), and so
+     is the copy's line over the signals ("Signals that Iframely respects and passes on to you:"). -->
+<section id="good-citizen" class="wrap scroll-mt-[calc(var(--header-h)+24px)] py-16">
+	<BlockHead num="03" tag="Sourcing" title="Good guests are welcome back">
+		<p class="t-body text-tagline">
+			Iframely's Data API agents are well-behaved, never use brute force, and always lead with a handshake:
+		</p>
+	</BlockHead>
+	<div class="mt-14"><SourcingLine items={handshake} {signals} /></div>
+	<!-- (Six more tries stood under the figure on 2026-12-02 and went, at the user's word: A, an exchange between two
+	     rails; B, wraps round the request; C, a guest book, all "too busy and complicated"; D, plain columns; E, one
+	     card of three rows; F, the line stripped to dots. The figure above was kept and iterated on instead: badges,
+	     the last column under the tagline, and at the line's end "Record + Data", which was try G and took the
+	     figure's place: "keep G only".) -->
+</section>
+
+<!-- 04, the record: the block as block 02 is, its head across the page and under it an annotated figure
+     (components/RecordFigure.svelte): the record in the page's middle, its three parts named in the left margin, and
+     in the right margin the verdicts it gives, each joined to its line. It was try E of 2026-12-02 ("reimplement
+     like 02 but with some new twist", the user's) and took the block: "keep only E".
+     Before it, the same day: two halves, the text on the left and the record on the right in a plain window, with
+     notes in the code (RecordCode, itself the choice of three tries: three rows across the page; the records kept,
+     as a table); under it three tries that were not code and went ("don't like any explorations": a question and
+     its answer in a sentence; the decision as a grid; the record as a sum of three tiles) and a fourth, the same
+     window with its field names in the blue.
+     The copy's small line, "Publishers can generate the same record to verify access to their pages.", is gone at
+     the user's word (it stood under the text, then under the tagline, then under the figure as its caption); so is
+     the section's link, "How the record works", to /docs/data-api. -->
+<section id="record" class="wrap scroll-mt-[calc(var(--header-h)+24px)] py-16">
+	<BlockHead num="04" tag="Record" title="Every result explains itself">
+		<p class="t-body text-tagline">
+			Each response comes with a short record: the processing mode you declared, the signals found for the page,
+			and what was allowed and why. Keep it with the data. When someone asks whether you were allowed to use it,
+			you have the answer.
+		</p>
+	</BlockHead>
+	<div class="mt-14"><RecordFigure /></div>
+</section>
+
+<!-- The demo's FAQ ("Good to know", three questions), built as /pricing's: the heading in the left column, the
+     questions as a list that opens in the right (components/Faq.svelte). Over the call to action since late on
+     2026-12-02, at the user's word ("move faq"): the last doubts first, and the page ends on the blue block, as
+     /embeds and /preview-api do. (It was under the call to action, as in the demo, and off the page for an hour.) -->
+<section id="faq" class="wrap scroll-mt-[calc(var(--header-h)+24px)] py-16">
+	<div class="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.5fr]">
+		<div>
+			<h2 class="t-h2 text-fg">Good to know</h2>
+			<!-- DRAFT, 2026-12-02: ours, not the demo's (its FAQ has a heading only). Set as the blocks' taglines are,
+			     and its link as theirs (black over a light grey underline; routes/layout.css), at the user's word; it was
+			     /pricing's smaller grey note with a blue link. -->
+			<p class="t-body mt-5 text-pretty text-tagline">
+				What the Data API will and won't do with the links you send. Something else on your mind?
+				<a href="/help#contact">Ask our team</a>.
+			</p>
+		</div>
+		<Faq items={faq} />
+	</div>
+</section>
+
+<!-- The closing call to action: the home page's blue block as it is there (components/CtaWindow.svelte, plain and
+     stacked: its heading, its text, its two buttons, the AI assistants to ask about Iframely at its right). -->
+<div class="wrap mt-16 mb-16">
 	<CtaWindow
+		plain
+		stack
 		title="Start with one URL"
+		text="Get a free key and try your first URL in a minute, or check a link without signing up."
 		buttons={[
-			['Get an API key', '#signup'],
-			['Try a link', '/try']
+			['Get API key', '#signup'],
+			['Check URL', '/try']
 		]}
-	/>
+	>
+		{#snippet aside()}<AskStrip />{/snippet}
+	</CtaWindow>
 </div>
-
-<Section
-	id="modes"
-	eyebrow="Declared purpose"
-	title="Five processing modes, one per reason you read"
-	intro="Every request carries a mode. Publishers set what each mode may receive; you get the content that matches. The optional <code>use</code> value says how you will use it."
->
-	<Table
-		head={['Mode', 'Who triggers it and who sees the result', 'Example', 'Agent']}
-		rows={[
-			['<code>assist</code>', 'Human → same human', 'A user asks your assistant to summarise a page they pasted', 'Processing Agent'],
-			['<code>discover</code>', 'Human → other humans', 'A user shares a link that your platform shows in other people\'s feeds', 'Processing Agent'],
-			['<code>search</code>', 'Machine → human', 'Your system indexes a page for later search results that link back', 'Processing Agent'],
-			['<code>ai-input</code>', 'Human → machine', 'A live request grounds a model on a URL (RAG); nothing retained, nothing trained', 'Processing Agent'],
-			['<code>ai-train</code>', 'Machine → machine', 'Building or improving a model; only where the publisher opts in', 'Training Agent']
-		]}
-	/>
-	<div class="mt-6">
-		<Table
-			head={['use', 'Meaning']}
-			rows={[
-				['<code>immediate</code>', 'Shown or used once, in the moment, then discarded'],
-				['<code>reference</code>', 'Quoted or summarised with a link back to the source'],
-				['<code>full</code>', 'The full content is used or shown']
-			]}
-		/>
-	</div>
-	<p class="mt-4 text-sm text-ink-500">
-		Previews are not a Data API mode: link previews use the Preview Agent and the <a
-			class="text-brand-700 underline"
-			href="/embeds">Preview API</a
-		>. Misrepresenting a mode breaks the <a class="text-brand-700 underline" href="#automated-processing"
-			>Automated Processing Terms</a
-		>.
-	</p>
-</Section>
-
-<Section
-	tone="muted"
-	id="access"
-	eyebrow="The access object"
-	title="Every result says what was allowed, and what decided it"
-	intro="<code>requested</code> repeats your mode and use. <code>signals</code> lists what we found: robots.txt, page directives, Content Signals, llms.txt, publisher Markdown, licences such as RSL and Creative Commons. <code>decision</code> gives each content type a verdict and the signals that supported, promoted or blocked it."
->
-	<div class="grid gap-6 lg:grid-cols-2">
-		<div>
-			<h3 class="mb-2 font-semibold">Allowed: a Creative Commons licence promotes full text</h3>
-			<Code code={accessSample} label="assist · reference" />
-		</div>
-		<div>
-			<h3 class="mb-2 font-semibold">Blocked: the publisher said no in the Console</h3>
-			<Code code={blockedSample} label="fulltext decision" />
-			<p class="mt-4 text-ink-600">
-				One block always wins. A licence and publisher Markdown would have promoted full text; the publisher's explicit
-				setting in the Publisher Console blocked it. You still get metadata and links, and you know exactly why the rest
-				is missing.
-			</p>
-			<p class="mt-3 text-ink-600">
-				Store the object next to the content. It is your audit trail when someone asks where a quote came from and
-				whether you were allowed to use it.
-			</p>
-		</div>
-	</div>
-</Section>
-
-<Section eyebrow="What you get" title="Structured, not scraped">
-	<Cards
-		cols={3}
-		items={[
-			{ title: 'meta', text: 'Title, description, author, site, date, canonical URL, language, thumbnail, licence.' },
-			{ title: 'links', text: 'Thumbnails, icons, players and the media types Iframely knows for 1,900 providers.' },
-			{ title: 'entities', text: 'schema.org entities from the page: articles, products, events, people, organisations, with <code>articleBody</code> where present.' },
-			{ title: 'excerpt', text: 'A snippet, the heading outline, and hyperlinks with their <code>rel</code> values.' },
-			{ title: 'fulltext', text: 'The article as clean Markdown, or the publisher\'s own Markdown when they serve it.' },
-			{ title: 'access', text: 'The decision for each of the above, with the signals behind it.' }
-		]}
-	/>
-	<p class="mt-6 text-ink-600">
-		The Data API has a fixed shape. It is not a programmable scraper: no selectors, no browser scripts, no pagination
-		through a site.
-	</p>
-</Section>
-
-<Section tone="muted" eyebrow="Who it is for" title="Teams that have to answer for what their product reads">
-	<Cards
-		cols={2}
-		items={[
-			{
-				tag: 'Grounding and RAG',
-				title: 'An assistant that cites its sources',
-				text: 'A user pastes three links and asks for a comparison. You read them in <code>ai-input</code>, get Markdown where allowed and excerpts where not, and show the source line under each claim.',
-				href: '/for/agents',
-				cta: 'AI agents and RAG'
-			},
-			{
-				tag: 'User-requested fetch',
-				title: 'When your own fetcher is blocked',
-				text: 'Your assistant\'s fetcher meets bot walls. Iframely is a verified, publisher-allow-listed agent that reads the one URL the user asked about, under <code>assist</code>.',
-				href: '/verification',
-				cta: 'How we are verified'
-			},
-			{
-				tag: 'Search and enrichment',
-				title: 'An index that links back',
-				text: 'Index pages under <code>search</code>, keep the excerpt and entities, and respect the publisher\'s snippet limits without writing a robots parser.',
-				href: '/docs/data-api'
-			},
-			{
-				tag: 'Compliance and legal',
-				title: 'An answer for the review',
-				text: 'Each read carries a declared purpose and a decision. The compliance report summarises reads by mode, what was blocked and by what.',
-				href: '#trust',
-				cta: 'Trust center'
-			}
-		]}
-	/>
-</Section>
-
-<Section id="how-it-fetches" eyebrow="How it fetches" title="One URL, one signed request, a named customer">
-	<Table
-		head={['Agent', 'When', 'Reads', 'robots.txt']}
-		rows={[
-			[
-				'Preview Agent',
-				'A person shares a link in a customer\'s app',
-				'Metadata only, never the page body',
-				'Not consulted: a human asked for this one URL'
-			],
-			[
-				'Processing Agent',
-				'A Data API request in <code>assist</code>, <code>discover</code>, <code>search</code> or <code>ai-input</code>',
-				'Metadata, links, entities, excerpt; full text only where allowed',
-				'Obeyed per RFC 9309'
-			],
-			[
-				'Training Agent',
-				'A Data API request in <code>ai-train</code>',
-				'Metadata and links; more only with explicit publisher permission',
-				'Obeyed; silence is never permission'
-			]
-		]}
-	/>
-	<ul class="mt-6 grid gap-3 text-ink-700 md:grid-cols-2">
-		<li>Every request signed with Web Bot Auth; keys in a public directory.</li>
-		<li>The customer's identity and the declared mode travel with the request, so publishers know who is asking.</li>
-		<li>No proxies, no residential IPs, no fingerprint rotation. Published IP ranges and reverse DNS.</li>
-		<li>One URL per request. We do not crawl, follow links or map sites.</li>
-	</ul>
-	<div class="mt-6 flex flex-wrap gap-3">
-		<Button href="/verification" variant="secondary">Verify our agents</Button>
-		<Button href="/publishers" variant="secondary">What publishers control</Button>
-	</div>
-</Section>
-
-<Section tone="muted" id="compare" eyebrow="Compared" title="Readers compete on price. This one also shows its permissions.">
-	<Table
-		head={['', 'Iframely Data API', 'Firecrawl', 'Jina Reader', 'Exa contents', 'Tavily extract']}
-		rows={[
-			['Price per 1,000 pages', '$1.00, $0.80 above 100K, $0.60 above 500K', '$0.83 (Standard, annual); $0.60 at Scale', 'Tokens; about $0.50 for a 10K-token page', '$1.00 per content type', 'About $1.50 at the Project plan'],
-			['Free', '1,000 reads a month', '1,000 credits a month', '10M tokens once, non-commercial', '$10 credit a month', '1,000 credits a month'],
-			['Declared purpose', 'Required', 'No', 'No', 'No', 'No'],
-			['Publisher decision in the response', 'Yes', 'No', 'No', 'No', 'No'],
-			['Signed requests', 'Web Bot Auth', 'Not documented', 'Not documented', 'Yes', 'Not documented'],
-			['Crawls sites', 'No, by design', 'Yes', 'No', 'No', 'Yes']
-		]}
-		caption="Competitor prices from their pricing pages, read August to October 2026. Check before quoting."
-	/>
-	<p class="mt-4 text-ink-600">
-		If price per page at 50,000 reads is all that matters, Exa and Firecrawl are cheaper. Choose Iframely when someone
-		will ask what you were allowed to read, or when the same product also needs previews and embeds.
-	</p>
-	<div class="mt-4"><Button href="/compare" variant="quiet">Full comparisons →</Button></div>
-</Section>
-
-<Section id="pricing" eyebrow="Pricing" title="Per read, falling with volume">
-	<div class="grid gap-4 md:grid-cols-4">
-		{#each [
-			['Free', '1,000 reads a month', 'No card'],
-			['$1.00', 'per 1,000 reads to 100,000', 'Metered monthly'],
-			['$0.80', 'per 1,000 to 500,000', ''],
-			['$0.60', 'per 1,000 above 500,000', 'Annual commits available']
-		] as [price, unit, small] (unit)}
-			<div class="rounded-xl border border-ink-100 p-5">
-				<p class="text-2xl font-semibold">{price}</p>
-				<p class="mt-1 text-ink-600">{unit}</p>
-				{#if small}<p class="mt-1 text-xs text-ink-400">{small}</p>{/if}
-			</div>
-		{/each}
-	</div>
-	<p class="mt-5 text-ink-600">
-		Metadata-only unfurls cost half. Prepaid packs for agencies. Agents without an account can pay per read, about $0.01
-		(coming). Enterprise adds the compliance report, an SLA and an EU endpoint.
-	</p>
-	<div class="mt-4"><Button href="/pricing#data-api" variant="secondary">Pricing and calculator</Button></div>
-</Section>
-
-<Section tone="muted" id="quick-start" eyebrow="Quick start" title="Your first read in one request">
-	<div class="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-		<Tabs
-			tabs={[
-				{ label: 'curl', code: dataApiCurl },
-				{ label: 'Node', code: dataApiNode },
-				{ label: 'Python', code: dataApiPython },
-				{ label: 'MCP (Claude Code)', code: mcpInstall.claudeCode }
-			]}
-		/>
-		<ol class="list-decimal space-y-3 pl-5 text-ink-700">
-			<li><a class="text-brand-700 underline" href="#signup">Create a free key</a>; it includes 1,000 reads a month.</li>
-			<li>Pick the mode that matches why you read. Default it in settings or send <code>mode=</code> per request.</li>
-			<li>Read <code>access.decision</code> before you use each part of the result.</li>
-			<li>
-				Prefer an agent? The <a class="text-brand-700 underline" href="/mcp">MCP server</a> exposes the same read as
-				<code>iframely_read</code>. OpenAPI and SDKs are on the <a class="text-brand-700 underline" href="/for/agents"
-					>agents page</a
-				>.
-			</li>
-		</ol>
-	</div>
-</Section>
-
-<Section narrow eyebrow="FAQ" title="Questions buyers ask">
-	<Faq
-		items={[
-			{
-				q: 'Does "allowed: true" mean I can use the content for anything?',
-				a: 'No. It means the publisher\'s signals and settings permit that content type for the mode and use you declared. A different purpose needs a different request, and your own legal obligations still apply. Iframely is a technical intermediary and grants no rights.'
-			},
-			{
-				q: 'Why does the Preview Agent not read robots.txt?',
-				a: 'Because a person shared that one link and expects to see a preview, the same way a browser fetches a page you click. It reads metadata only, never the body. Every automated read goes through the Processing Agent, which obeys robots.txt.'
-			},
-			{
-				q: 'What about training?',
-				a: 'Training uses the Training Agent and the <code>ai-train</code> mode. Beyond metadata and links it needs the publisher\'s explicit permission; the absence of a restriction is never treated as consent.'
-			},
-			{
-				q: 'What happens when content is blocked?',
-				a: 'You still receive what is allowed, usually metadata and links, plus the decision that names what blocked the rest.'
-			},
-			{
-				q: 'Can you crawl my list of sites?',
-				a: 'No. The Data API reads one URL per request, the URLs you send. It does not follow links or map sites.'
-			},
-			{
-				q: 'Do you keep the content?',
-				a: 'Results are cached briefly to serve repeat requests; the access decision can change, so cache hints are shorter than for previews. Content read in <code>ai-input</code> must not be retained by you either.'
-			},
-			{
-				q: 'Is there an EU endpoint?',
-				a: 'On Enterprise, with a residency statement and a data-processing agreement.'
-			}
-		]}
-	/>
-</Section>
-
-<PricingBlock />
-
-<Cta title="Read your first URL" text="1,000 reads a month free. The access object comes with every one.">
-	<Button href="#signup">Get an API key</Button>
-	<Button href="/mcp" variant="invert">Install the MCP server</Button>
-</Cta>

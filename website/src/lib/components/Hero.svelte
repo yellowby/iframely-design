@@ -14,8 +14,13 @@
 		after,
 		below,
 		split = false,
+		balance = false,
 		tag
 	}: {
+		/* the heading's lines set to about one length (text-wrap: balance), for a heading of two lines whose second
+		   would be a few words (/preview-api, 2026-11-30). Important, over the site's rule for every heading,
+		   text-wrap: pretty (routes/layout.css). */
+		balance?: boolean;
 		/* this page's own style of the product tag, in place of the panel's default measure line (/embeds,
 		   2026-11-24: the measure line says the same thing as the measures of the wall right under it). Any other
 		   style picked in the panel wins.
@@ -98,7 +103,7 @@
 			<!-- (split: the text starts 8px under the heading's top, which puts the middle of its first line's capitals
 			     level with the middle of the heading's. Tops level left the smaller text hanging high; on the
 			     heading's baseline, 16px down, it was too low.) -->
-			<h1 class="t-hero text-fg {split ? 'lg:col-start-1 lg:row-start-2' : ''}">{@html title}</h1>
+			<h1 class="t-hero text-fg {balance ? 'text-balance!' : ''} {split ? 'lg:col-start-1 lg:row-start-2' : ''}">{@html title}</h1>
 			{#if sub}
 				<p class="t-lead mt-4 max-w-[720px] text-pretty text-mute {split ? 'lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mt-2' : ''}">{@html sub}</p>
 			{/if}
